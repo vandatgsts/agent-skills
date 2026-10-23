@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sơ đồ kiến trúc và Ads"
+  short_description: "Vẽ kiến trúc và mạng Ads theo màn hình, key và điều kiện"
+  default_prompt: "Dùng $project-diagram-html vẽ kiến trúc tổng thể với module, class và quan hệ có hướng; thêm mạng màn hình ↔ key Ads khi cần, đối chiếu index V4 và cấu hình nguồn hiện tại."
