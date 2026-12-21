@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+/usage/*.sqlite*
+/usage/*.csv
+/usage/*.jsonl
+/usage/*.log
