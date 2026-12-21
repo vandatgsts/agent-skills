@@ -39,6 +39,7 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 # Focused Execution
 
 - Reuse skills, index routes, manifests, and findings already read in the session. Re-read only when the relevant source, metadata, instructions, or project context changes.
+- For V5 lookups, use `--brief` for location and freshness or `--compact --record` when full metadata is needed. Bound large responses with `--max-bytes` and follow `next_offset` for relevant remaining matches.
 - Request bounded tool output and inspect the relevant symbol/shard or line range. Avoid dumping whole indexes, repeated truncated reads, and tool discovery when a working tool is already known.
 - Preserve concurrent work in unrelated modules. An unrelated stale index or failed check is not authorization to modify that module, its native implementation, or another worker's shards. Report the affected validation scope accurately and leave its owner to finish that work.
 - For localized text, preserve existing UTF-8 content and change only the required keys/placeholders. On Windows, never pipe literal non-ASCII text through PowerShell into another interpreter; use a UTF-8 file patch or an ASCII-only script with Unicode escapes. Validate affected placeholders and encoding before delivery.
@@ -162,6 +163,7 @@ Never capture or retain unrelated windows, secrets, personal data, or notificati
 # Test Selection and Execution
 
 - Honor explicit user checks and required project checks. Otherwise discover relevant tests before launching a runner. Inspect affected modules, variants, custom source sets, existing fixtures and dependent callers. A test dependency alone does not establish coverage.
+- When Dart or Android regression targets are unclear, use the canonical `symbol-indexing/scripts/select_tests.py ROOT <affected paths>` to rank candidates. Include both sides of changed bridges and renames. Verify assertions, source sets and variants before running. Investigate unmatched paths and omitted candidates where coverage matters.
 - For copy, styles, assets and JSON, check affected values, encoding, syntax, references and layout as applicable. For behavior changes, run the smallest meaningful regression checks. Expand for shared APIs, dependencies, platform bridges, integration risk or failures. Keep required UI and device evidence.
 - For Android use the project wrapper and the actual module and variant. Select a matching JVM test class or method with `--tests` when supported. Keep device tests separate. For Flutter target the relevant test file or case using the configured SDK. Check discovery when the runner reports zero matches.
 - When no matching test exists, choose a focused alternative such as module compilation for a type risk or a narrow regression test for a behavior risk. Report the coverage gap. `NO-SOURCE`, skipped tasks and compilation alone do not count as tests passed.

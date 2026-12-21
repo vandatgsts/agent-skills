@@ -19,6 +19,12 @@ description: Use to diagnose stale, excessive or missing context, tune agent ins
 - For long sessions or handoff, retain the goal, scope, decisions, changed paths, verification results, risks and next unresolved step. Use stable paths and symbol names instead of repeated source excerpts. Preserve user corrections and concurrent work.
 - When results deteriorate, check wrong source sets, outdated instructions, stale builds, incomplete callbacks or excessive unrelated context. Correct the smallest missing piece and verify the original behavior.
 
+## Measure lookup output
+
+Choose the smallest response that answers the question directly. Use V5 `--brief` to locate a symbol, a short `--excerpt` for local context, or `--compact --record` when checking relationships. Skip a preliminary lookup when the required detail is known. Keep freshness, ambiguous matches and pagination visible.
+
+When tuning output, compare the same queries and source versions locally. Check parsed fields and status before comparing size. Report the sample, omitted fields and measured bytes. Only report tokens when counted with a named tokenizer. Keep payload counts separate from whole-turn usage and avoid replaying private data externally.
+
 ## Maintain rules when requested
 
 Keep global decisions in the existing global instructions, project conventions in local AGENTS.md and specialized procedures in the corresponding skills. Use existing manifests to locate SDK, module and build settings. Introduce another project summary only for recurring verified gaps. Include the smallest useful example, trigger, scope, supporting paths and check. Avoid repeating generic instructions or adding commands that conflict with project policy.

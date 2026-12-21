@@ -142,6 +142,33 @@ def lookup(root, platform, kind, value, *, record=False, excerpt=0, limit=8, off
             'offset': offset, 'targets': results}
 
 
+def render(result, *, compact=False, brief=False, max_bytes=None):
+    """Format one verified page. Keep records whole, even at the budget boundary."""
+    if max_bytes is not None and max_bytes <= 0:
+        raise ValueError('--max-bytes must be positive.')
+    if not (brief or compact or max_bytes):
+        return json.dumps(result, ensure_ascii=True, indent=2), result['status']
+    items = result['targets']
+    if brief:
+        items = [{k: v for k, v in item.items()
+                  if k not in {'indexed_hash', 'current_hash', 'record'}} for item in items]
+    page = dict(result)
+    for count in range(len(items), -1, -1):
+        if items and not count:
+            break
+        page['targets'] = items[:count]
+        statuses = {item['status'] for item in page['targets']}
+        page['status'] = (next(iter(statuses)) if len(statuses) == 1
+                          else 'mixed' if statuses else 'unknown')
+        end = page['offset'] + count
+        if max_bytes is not None and end < page['total_targets']:
+            page['next_offset'] = end
+        text = json.dumps(page, ensure_ascii=True, separators=(',', ':'))
+        if max_bytes is None or len(text) <= max_bytes:
+            return text, page['status']
+    raise ValueError('Page exceeds --max-bytes. Increase it or request fewer fields with --brief.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
@@ -149,7 +176,11 @@ def main():
     choices = parser.add_mutually_exclusive_group(required=True)
     for flag in ('--source', '--qualified-name', '--symbol-id'):
         choices.add_argument(flag)
-    parser.add_argument('--record', action='store_true', help='Include only the selected verified record.')
+    detail = parser.add_mutually_exclusive_group()
+    detail.add_argument('--brief', action='store_true', help='Compact verified results without hash strings or records.')
+    parser.add_argument('--compact', action='store_true', help='Minify JSON while preserving every field.')
+    parser.add_argument('--max-bytes', type=int, help='Bound the JSON payload, excluding line ending. Resume with --offset.')
+    detail.add_argument('--record', action='store_true', help='Include only the selected verified record.')
     parser.add_argument('--excerpt', type=int, default=0, help='Include 0..20 source lines.')
     parser.add_argument('--limit', type=int, default=8)
     parser.add_argument('--offset', type=int, default=0)
@@ -159,10 +190,11 @@ def main():
     try:
         result = lookup(args.root, args.platform, kind, value, record=args.record,
                         excerpt=args.excerpt, limit=args.limit, offset=args.offset)
+        text, status = render(result, compact=args.compact, brief=args.brief, max_bytes=args.max_bytes)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(1, f'{error}\n')
-    print(json.dumps(result, ensure_ascii=True, indent=2))
-    return 0 if result['status']=='current' else 2
+    print(text)
+    return 0 if status == 'current' else 2
 
 
 if __name__ == '__main__':

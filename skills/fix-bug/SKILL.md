@@ -19,6 +19,8 @@ Follow the global planning and retrieval rules. Use [symbol-indexing](../symbol-
 
 ## Verification and record
 
+If regression coverage is unclear for Dart or Android, use the [test selector](../symbol-indexing/scripts/select_tests.py) with the affected paths. Inspect the suggested test's assertions against the original failure. Add a focused case if a meaningful gap remains.
+
 Check the original reproduction and affected regressions. Update the shard, both summaries and relevant links per bug-memory-tracking. Run its scoped check once for each changed ID or one complete check for a batch. Report status and remaining evidence needed.
 
 ## Finish

@@ -41,10 +41,26 @@ Nếu dùng wrapper đi kèm skill, cú pháp là `python platforms/flutter.py R
 ## Hỏi về code
 
 ```text
-python lookup_v5.py ROOT PLATFORM --qualified-name NAME --record --excerpt 4
+python lookup_v5.py ROOT PLATFORM --qualified-name NAME --brief --max-bytes 4096
+python lookup_v5.py ROOT PLATFORM --symbol-id ID --compact --record --excerpt 4
 ```
 
 [Lookup](scripts/lookup_v5.py) cũng nhận `--source PATH` hoặc `--symbol-id ID`. Kết quả cho biết từng tệp `current`, `stale`, `missing` hoặc `unknown`. Với overload, dùng `--offset` và `--limit`. Khi tệp cũ hoặc symbol chưa được lập chỉ mục, đối chiếu khai báo hiện tại và chỉ ra phần chưa xác minh. Hash khớp xác nhận phiên bản source. Để xác minh quan hệ, kiểm tra chỗ gọi trực tiếp, nơi đăng ký listener, nơi dispatch và handler. Với bridge, lần theo channel/method và kết quả ở cả hai đầu.
+
+Chọn một lệnh theo mục tiêu. `--brief` vẫn kiểm tra hash nhưng ẩn chuỗi hash và không dùng cùng `--record`. `--compact` giữ nguyên các trường. `--max-bytes` giới hạn JSON theo byte, trừ ký tự xuống dòng cuối. Khi cần xem tiếp, truyền `next_offset` vào `--offset` với cùng truy vấn và phiên bản index. Trạng thái chỉ áp dụng cho trang đã trả về. Nếu một bản ghi vượt giới hạn, tăng giới hạn hoặc giảm chi tiết.
+
+## Chọn test hồi quy
+
+Khi chưa rõ test nào liên quan, chạy [select_tests.py](scripts/select_tests.py) từ thư mục scripts với đường dẫn ROOT tuyệt đối và các tệp tính từ ROOT.
+
+```text
+python -B select_tests.py ROOT lib/feature.dart
+python -B select_tests.py ROOT --base-ref REV --depth 2 --limit 12
+```
+
+Danh sách tệp chỉ định thay thế phạm vi Git. Nếu bỏ danh sách, công cụ xét thay đổi cục bộ kể cả tệp mới và bổ sung diff từ REV khi có. Dùng ROOT của từng package Dart. Truyền cả tên cũ và mới khi đổi tên, cả caller và handler khi sửa bridge.
+
+Đọc `chain` từ test tới nguồn và kiểm tra assertion, module, variant. Tách `dart`, `jvm` khỏi `integration`, `device` khi chọn lệnh chạy. Công cụ chỉ đề xuất theo import, export, part và kiểu cùng package. Kiểm tra thủ công source set riêng, callback động và channel. Rà `unmatched` và các bộ đếm `omitted_*` trước khi kết luận về phạm vi. Chỉ báo test đạt sau khi runner thực thi đúng ca.
 
 ## Sau khi sửa code
 
