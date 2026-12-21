@@ -12,8 +12,9 @@
   - **SIMPLE** covers localized copy, styling, configuration and documentation. Give a one-line plan, inspect the affected keys or symbols, and verify the diff and relevant behavior.
   - **STANDARD** covers a feature, bug fix or bounded refactor. Trace affected state and callers, plan the change in chat, and run focused checks.
   - **COMPLEX** covers architecture, migrations, multiple modules or platforms, and high-risk changes such as signing or data loss. Map dependencies, sequencing, recovery and integration checks before editing.
-- Before generating code, cover the proposed architecture, files, symbols and state flow in the plan as applicable. Ask only about material ambiguity in behavior, error handling, execution context, dependencies or required authorization. Proceed when clear. Avoid extra planning files for routine changes.
-- Documentation-only and instruction-only edits require focused content/diff review, not app builds, runtime inspection, new test fixtures, or app index regeneration unless indexed product source or architecture actually changes.
+- Before generating code, cover architecture, files, symbols and state flow as applicable. Proceed when scope and authorization are clear. Ask only when the answer materially affects behavior, error handling, execution context, dependencies or authorization. Reuse approval for the same action, target and scope. If blocked, continue independent work and report the exact unresolved step.
+- For documentation and instruction edits, review the changed content, links and diff. For skill changes, check affected definitions, relative references and any modified scripts. Skip app builds, device checks and app indexes unless product source or architecture is affected.
+- For read-only questions, inspect only the evidence needed to answer. Distinguish a request for evaluation from an instruction to edit. Keep the requested workspace and target explicit when switching between an app, installed skills and a separate repository.
 
 # Reuse, GitHub and Simplicity
 
@@ -41,15 +42,21 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 - Request bounded tool output and inspect the relevant symbol/shard or line range. Avoid dumping whole indexes, repeated truncated reads, and tool discovery when a working tool is already known.
 - Preserve concurrent work in unrelated modules. An unrelated stale index or failed check is not authorization to modify that module, its native implementation, or another worker's shards. Report the affected validation scope accurately and leave its owner to finish that work.
 - For localized text, preserve existing UTF-8 content and change only the required keys/placeholders. On Windows, never pipe literal non-ASCII text through PowerShell into another interpreter; use a UTF-8 file patch or an ASCII-only script with Unicode escapes. Validate affected placeholders and encoding before delivery.
-- Do not activate `git-workflow-and-versioning` automatically for ordinary code changes. Use it only for commits, branches, merges, conflict resolution, release/versioning work, or when the user explicitly requests Git workflow guidance.
+- Use `git-workflow-and-versioning` for commits, pushes, branch work, merges, conflict resolution, releases, versioning and explicit Git guidance. Skip it for ordinary code edits.
 - Activate other skills only when their trigger clearly matches the task or the user explicitly requests them.
-- For routine code changes, use the lightweight flow: inspect relevant files, modify, format, run targeted validation, and report the result.
+- For routine code changes, inspect relevant files, modify, format, run targeted validation and report the result.
+
+# Git and Skill Publication
+
+- Respect the requested operations. A request to publish the changes being made includes committing those changes. A request to push existing commits leaves staged and working changes untouched. Keep PR creation, merging and release publication separate.
+- Check the repository, branch, remote, outgoing commits and diff before pushing. Preserve unrelated work. Check relevant hooks for indirect analyzer calls. If a required hook conflicts with user restrictions, report the conflict without bypassing the hook.
+- After pushing, compare the remote branch SHA with the intended commit. For an exact file sync, compare the committed blob with the requested source. Report local installation and remote publication separately. Preserve unrelated machine-specific settings and keep private evidence out of Git.
 
 # Workspace and Context Retrieval
 
 - Once per project session, detect Flutter/Dart, native Android Kotlin/Java, mixed or other stacks. For indexed app work, use `symbol-indexing` with `flutter-code-indexing` and/or `android-kotlin-native-indexing` as applicable. Follow the project's configured source sets, exclusions, SDK and index wrapper. Keep other stacks on their own tooling.
-- Verify required manifests and symbol maps concurrently where safe. Generate missing required indexes and repair stale affected records incrementally. Reuse verified routes until source, configuration, branch or scope changes.
-- Before code answers or edits, consult relevant symbol maps, feature indexes, matching bug memory for diagnosis, then code indexes and source. Search exact or qualified names, owners, tags, callers and callees. Read relevant manifest entries, Markdown sections and declared shards only. Open full files when implementation, tracing or edits require them.
+- For indexed app work, verify required manifests and symbol maps concurrently where safe. Generate missing required indexes and repair affected stale records incrementally. Reuse verified routes until source, configuration, branch or scope changes.
+- For indexed app questions and edits, consult relevant symbol maps, feature indexes, matching bug memory for diagnosis, then code indexes and source. Search names, owners, tags, callers and callees. Read only matching manifest entries, Markdown sections and declared shards. Open full files when tracing or editing requires them.
 - Treat indexes, symbol maps and bug memory as maintained project evidence. Verify stale, missing or uncertain records against current source. A matching hash confirms the source version. Check actual callers, dispatch and handlers before relying on inferred relationships.
 
 # Index Storage and Synchronization
@@ -64,7 +71,8 @@ Under `.ai/indexes/`, maintain the applicable files and all manifest-declared ro
 - Detect each manifest schema. Preserve the project's format. Avoid implicit migrations. For every source, dependency, architecture, route, API or channel change, update affected code, feature and symbol records together, plus applicable bug history. Check hashes, line ranges and links even for small changes. Leave unchanged records alone.
 - Choose index work by actual impact, independently of task size. L0 skips unaffected indexes only. L1 covers proven mechanical changes. L2 reviews changed behavior, symbols and relationships. L3 checks structural changes and coverage. Escalate uncertain edits for review.
 - Track affected paths during edits. After formatting, batch stable changes per platform and scope. Treat pending records as stale until synchronized. Refresh earlier if a later step needs them. After further edits, revisit only invalidated paths and dependencies.
-- **V4 storage with V5 tools**. Follow `symbol-indexing` for `lookup_v5.py` and `sync_v5.py`. Prefer the project wrapper. Preview the scoped batch once. Skip writes for unchanged inputs. Apply verified changes and resolve pending reviews against source. Preserve complete per-source records and check source hash and manifest generation for manual upserts.
+- **V5 tools with V4 storage**. Use `symbol-indexing`, `lookup_v5.py` and `sync_v5.py` with the project wrapper where available. Preview a scoped batch once per stable input. Skip writes for `unchanged`, apply verified `ready` batches and resolve `review` items against source. Preserve complete source records, hash and expected generation on manual upserts.
+- **New or explicitly requested rebuilds**. Follow the installed `symbol-indexing/references/rebuild.md`. Build in a private staging tree outside source discovery. Run `finish-bootstrap` and compare the staged index with live sources using `validate --source-root` or an equivalent path and hash check. Preserve concurrent work, other platforms and bug history. Replace only verified targets, retain rollback until live lookup succeeds and report any temporary copies left behind. An unchanged Git diff alone cannot establish coverage.
 - **Legacy entry indexes and V2 manifests**. Use compatible project tools. Preserve manifest structure and maintain declared platform and symbol shards in `flutter/`, `android/`, `symbols/flutter/` and `symbols/android/` as applicable.
 - After additions, moves, renames, deletions or package refactors, check old and new routes. Run `--rebalance` then `--validate` for sharding scripts supporting those flags. Use the schema-specific equivalent otherwise. Compare indexed paths and hashes against the configured source tree separately. Report unresolved gaps and unrelated failures precisely.
 
@@ -117,7 +125,7 @@ Under `.ai/indexes/`, maintain the applicable files and all manifest-declared ro
 
 # Android Emulator Interaction Rules
 
-- For Android emulator/device interaction, use `E:\AndroidUiTools\ui.cmd` by default. Read `E:\AndroidUiTools\README.md` on first use or when the tool changes.
+- For Android emulator/device interaction, default to `E:\AndroidUiTools\ui.cmd` on this machine. Read `E:\AndroidUiTools\README.md` on first use or after tool changes. On other machines, use the configured equivalent with explicit device selection and fresh accessibility selectors. Report unavailable checks.
 - List devices with `ui.cmd devices` and identify the intended ready device. Never assume `emulator-5554` is the target or use device enumeration order to choose one.
 - When multiple devices are connected, use the serial specified by the user or reliably established for the current task. Read-only `ui.cmd doctor --serial <serial>` can help identify the running app. If the target remains ambiguous, ask which serial to use before any state-changing action.
 - Bind each task to its selected device and pass `--serial <serial>` explicitly on every device command, including `doctor`, `list`, `click`, `type`, `wait`, `scroll`, `back`, and `home`. Do not rely on an ambient `ANDROID_SERIAL` to select a device.
@@ -131,6 +139,7 @@ Under `.ai/indexes/`, maintain the applicable files and all manifest-declared ro
 - The UI tree describes the current accessible UI, not every screen in the app. Navigate or scroll to discover additional elements; do not claim full-app coverage from one dump.
 - Use screenshots for visual/layout verification or when the UI tree cannot identify the required control. Explain the missing tree coverage before falling back to image-based interaction, and follow the runtime evidence rules below when applicable.
 - Read UI data in memory by default. Save a tree only when evidence/export is requested, limit it to the target app, and distinguish unit-tested selector logic from device-verified actions.
+- If the live screen changes unexpectedly, re-check the foreground app and current UI before acting. Avoid interfering with active user input. Protect unsaved work before restarting or reinstalling. Do not accept terms, confirm age or submit private media on the user's behalf without specific authorization.
 
 # Runtime UI Inspection Rules
 
@@ -169,6 +178,6 @@ Never capture or retain unrelated windows, secrets, personal data, or notificati
 # Verification and Completion
 
 - Use the project's configured SDK and existing test fixtures. Add a focused regression test only when it verifies meaningful behavior; simple copy/configuration edits do not justify a new complex test harness. Check the installed dependency's callback contract before modeling it in a fake.
-- Once required targeted checks pass, stop testing unless a new change, failure, or unresolved risk justifies more. Verify affected platforms; do not repeat whole-project initialization or unrelated platform checks on every follow-up.
+- Stop when required checks pass unless inputs change, a check fails or a specific risk remains. Reuse relevant verification results across follow-ups under the test selection rules.
 - Distinguish source changed, targeted tests passed, and behavior verified on the running app. Report the actual verification level; a mocked callback test does not prove the device delivered that callback.
 - Review the final diff, affected index records and applicable bug history. Report what changed, checks passed, remaining risks and any unverified behavior. After code changes, tell the user when the changes are ready for them to run or build and share remaining errors.
