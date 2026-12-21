@@ -7,6 +7,12 @@ description: Dùng V5 để tra symbol có kiểm tra source, lần theo callbac
 
 V5 dùng manifest, route và shard V4 của dự án. Hai lệnh dưới đây nằm trong thư mục `scripts` của skill này. `ROOT` là thư mục gốc của dự án; `PLATFORM` là `flutter`, `android` hoặc `ios` khi có manifest tương ứng. Dùng quy ước SDK và scope của dự án. Xem chi tiết đặc thù ở [Flutter](../android-flutter-code-index/SKILL.md) hoặc [Android](../android-kotlin-code-index/SKILL.md).
 
+## Chọn cách cập nhật
+
+- Khi bản ghi đang dùng khớp V4, dùng lookup và sync V5 cho thay đổi hằng ngày. Không dựng lại cả kho khi chỉ một tệp bị lệch.
+- Khi tạo mới hoặc người dùng yêu cầu thay index cũ, làm theo [quy trình dựng và đối chiếu](references/rebuild.md). Không chạy init vào kho cũ để chuyển schema. Nếu chỉ được yêu cầu tra cứu, dùng công cụ tương thích với schema hiện có.
+- Với dự án hỗn hợp, kiểm tra từng nền tảng độc lập. Chỉ một tiến trình được ghi vào cùng manifest.
+
 ## Tạo index mới hoặc chuẩn hóa index V4
 
 Khi tạo index, chạy `init`, nạp các lô record bằng `upsert`, rồi chạy `finish-bootstrap` sau lô cuối. Bước cuối kiểm tra độ phủ và chuẩn hóa các bản sao cấu hình đủ bằng chứng trên toàn bộ kho. Khi viết record, giữ giá trị cấu hình ở khai báo trong source và dùng tên symbol (kèm khóa map nếu có) trong mô tả hành vi.

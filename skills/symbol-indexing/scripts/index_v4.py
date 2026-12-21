@@ -1061,7 +1061,11 @@ def lookup_value(
     raise SystemExit("Lookup requires one selector")
 
 
-def validate(root: Path, config: PlatformConfig) -> None:
+def validate(root: Path, config: PlatformConfig, *, source_root: Path | None = None) -> None:
+    """Read index files under root and verify their owners against the chosen source tree."""
+    source_root = root if source_root is None else source_root.resolve()
+    if not source_root.is_dir():
+        raise SystemExit(f"Source root does not exist: {source_root}")
     index_path, symbol_path, index, symbol_manifest = load_manifests(root, config)
     warnings: list[str] = []
     validate_limit("root", index, warnings)
@@ -1077,7 +1081,7 @@ def validate(root: Path, config: PlatformConfig) -> None:
             raise SystemExit(f"Source route bucket metadata mismatch: {path}")
         for route in payload.get("sources", []):
             raw_source = normalized_path(str(route.get("path", "")))
-            source = canonical_source(root, raw_source) if raw_source else ""
+            source = canonical_source(source_root, raw_source) if raw_source else ""
             if not source or source in source_routes:
                 raise SystemExit(f"Missing or duplicate source route: {source}")
             if raw_source != source:
@@ -1089,7 +1093,7 @@ def validate(root: Path, config: PlatformConfig) -> None:
     referenced_architecture: set[str] = set()
     referenced_symbol_shards: set[str] = set()
     for source, route in source_routes.items():
-        source_path = resolve_inside(root, source)
+        source_path = resolve_inside(source_root, source)
         if not source_path.is_file():
             raise SystemExit(f"Indexed source does not exist: {source}")
         if route.get("source_hash") != source_hash(source_path):
@@ -1232,7 +1236,7 @@ def validate(root: Path, config: PlatformConfig) -> None:
     if symbol_manifest.get("stats") != {"source_count": len(source_routes), "symbol_count": len(symbols)}:
         raise SystemExit("Symbol manifest stats mismatch")
     if index.get("index_scope", {}).get("level") == "full":
-        discovered = discover_sources(root, config)
+        discovered = discover_sources(source_root, config)
         if discovered != set(source_routes):
             missing = sorted(discovered - set(source_routes))[:10]
             stale = sorted(set(source_routes) - discovered)[:10]
@@ -1261,7 +1265,9 @@ def run(config: PlatformConfig) -> None:
     normalize_parser = commands.add_parser("normalize", help="preview normalization of indexed configuration references")
     normalize_parser.add_argument("--apply", action="store_true", help="write verified configuration references")
     commands.add_parser("finish-bootstrap", help="check the populated index and normalize its configuration references")
-    commands.add_parser("validate", help="validate the complete V4 index")
+    validation = commands.add_parser("validate", help="validate the complete V4 index")
+    validation.add_argument("--source-root", type=Path,
+                            help="Check the staged index against the live project tree and source hashes")
     args = parser.parse_args()
     root = args.root.resolve()
     if not root.is_dir():
@@ -1286,7 +1292,7 @@ def run(config: PlatformConfig) -> None:
                 raise SystemExit("No matching index route")
             print(json_text(result), end="")
         elif args.command == "validate":
-            validate(root, config)
+            validate(root, config, source_root=args.source_root)
         elif args.command in {"normalize", "finish-bootstrap"}:
             finishing = args.command == "finish-bootstrap"
             if finishing:

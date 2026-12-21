@@ -142,6 +142,8 @@ Never delete paths outside the project root. Only delete shards explicitly owned
 
 ## Validation
 
+Use `WRAPPER STAGE validate --source-root LIVE` to compare staged routes, hashes and line ranges against live source files. Manifests, shards and locks stay under STAGE. The live project need not have an index. Without this option the wrapper uses its first argument for both trees. Full scope also checks for unindexed files. See the [rebuild procedure](rebuild.md).
+
 Complete validation rejects:
 
 - unsupported schemas or platform mismatches

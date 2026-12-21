@@ -72,3 +72,26 @@ class FinishBootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "Source coverage mismatch"):
             self.command("finish-bootstrap")
         self.assertEqual(before, self.generation())
+
+    def test_staged_validation_checks_the_live_tree_without_touching_its_index(self):
+        self.add(sources=[{"path": "lib/keys.dart", "architecture": {}, "symbols": []}])
+        before = self.generation()
+        with tempfile.TemporaryDirectory() as directory:
+            live = Path(directory)
+            (live / "lib").mkdir()
+            source = live / "lib/keys.dart"
+            source.write_bytes((self.root / "lib/keys.dart").read_bytes())
+            self.command("validate", "--source-root", directory)
+            (live / "lib/new.dart").write_text("void added() {}", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "Source coverage mismatch"):
+                self.command("validate", "--source-root", directory)
+            source.write_text("class Changed {}", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "hash is stale"):
+                self.command("validate", "--source-root", directory)
+            self.assertFalse((live / ".ai").exists())
+        self.assertEqual(before, self.generation())
+        self.command("validate")
+
+    def test_missing_live_root_cannot_pass_for_empty_index(self):
+        with self.assertRaisesRegex(SystemExit, "Source root does not exist"):
+            self.command("validate", "--source-root", str(self.root / "absent"))
