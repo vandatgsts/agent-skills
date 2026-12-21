@@ -68,7 +68,7 @@ Từ manifest/navigation/layout/call sites, lần theo model, storage, engine v�
 
 Khi người dùng yêu cầu kiểm tra runtime/visual hoặc source không đủ giải thích lỗi callback, lifecycle hay UI đang render, dùng `runtime-ui-inspection` nếu có. Với callback/lifecycle, ưu tiên trace event/state có phạm vi; screenshot không chứng minh callback đã đến. Với sửa hình thức, chụp trạng thái gốc trước sửa và cùng kịch bản sau sửa ở `.ai/ui-inspections/<timestamp>/`. Không chụp cửa sổ/dữ liệu không liên quan. Nếu chưa có app/thiết bị chạy được, tiếp tục phần tĩnh và ghi rõ runtime chưa kiểm chứng. Không tự bật runtime inspection cho mọi thay đổi.
 
-Với Android, đọc tree và thao tác theo selector bằng công cụ dự án trước; nếu có `E:\AndroidUiTools\ui.cmd`, đọc README và chọn serial rõ ràng. Dùng screenshot cho đối chiếu hình thức hoặc control thực sự thiếu trong tree; không đoán tọa độ khi có selector dùng được. Giữ cùng thiết bị trong một task, không tự chuyển sang máy khác khi kết nối đổi.
+Với Android, ưu tiên công cụ UI đã cấu hình cho dự án hoặc môi trường. Liệt kê thiết bị, xác định máy đích và truyền serial rõ ràng cho từng lệnh trên máy đó. Hỏi nếu chưa rõ máy đích và dừng khi mất kết nối. Đọc lại cây giao diện sau mỗi lần đổi trạng thái và thao tác bằng selector. Chỉ dùng ảnh để đối chiếu hình thức hoặc tìm nút không có trong cây giao diện.
 
 Với yêu cầu clone đầy đủ, chủ động kiểm tra app gốc khi có bản chạy được và môi trường phù hợp. Chốt đầu vào, trạng thái ban đầu và kết quả sau từng bước để chạy lại ở giai đoạn 6. Thiếu runtime thì ghi mức bằng chứng tĩnh và phần cần kiểm tra sau.
 

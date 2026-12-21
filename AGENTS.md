@@ -24,21 +24,17 @@ Whenever initializing a new workspace or starting a new session in a project:
    - `symbol-indexing`
    - `runtime-ui-inspection` only when runtime UI validation is explicitly requested or required to diagnose the issue
 
-3. Generate or verify all required indexes and symbol maps simultaneously.
+3. Verify independent manifests concurrently. Serialize writers to shared manifests. For documentation-only tasks, skip app index maintenance unless product architecture changes.
+
+# V5 Index Workflow
+
+Use the project wrapper and detect the schema per platform. V5 lookup and sync operate on V4 storage. For V4, follow [symbol-indexing](skills/symbol-indexing/SKILL.md) and the manifest layout. The V2 paths and rebalance flags below apply only to older compatible tools. Preserve other schemas unless rebuilding is authorized. For a rebuild, follow [staged validation](skills/symbol-indexing/references/rebuild.md) before replacing any live index.
 
 ---
 
 # Pre-Generation & Planning Rules
 
-Before generating any new code, components, or modules:
-
-1. **Architecture Planning**: ALWAYS draft a brief execution plan outlining the proposed architecture, file paths, targeted symbols, and state management flow.
-2. **User Clarification**: DO NOT write or generate code immediately if there are ambiguities. Ask the user concise questions regarding:
-   - Business logic requirements
-   - Edge cases or error handling expectations
-   - Context requirements (e.g., Coroutine/Thread contexts, Rx/StateFlow bindings)
-   - Dependency preferences
-3. Wait for the user's confirmation or feedback before starting the generation pipeline.
+Give a brief plan covering affected files, symbols, architecture and state flow as applicable. Ask only when material ambiguity about behavior, errors, execution context, dependencies or authorization would change the solution. Proceed when the scope is clear.
 
 ---
 
@@ -91,7 +87,7 @@ For every:
 - API change
 - MethodChannel change
 
-ALWAYS update simultaneously:
+Synchronize the affected records together once source edits are stable. Include these records as applicable.
 - code indexes (`.ai/indexes/CODE_INDEX_*.md` and `.ai/indexes/codeindex_*.json`)
 - symbol indexes (`*_symbols.json`)
 - related feature indexes
@@ -271,7 +267,7 @@ Every symbol must include:
 
 Whenever generating (creating new code), modifying, refactoring, renaming, or deleting code:
 
-ALWAYS update symbol indexes incrementally at the exact same time as code indexes.
+Update code and symbol records in the same scoped batch. Serialize writers to shared manifests.
 
 Update:
 - newly generated or changed symbols
@@ -304,6 +300,34 @@ Maintain symbol links between:
 
 ---
 
+# Android Media Permission Checklist
+
+Apply to native Android and Flutter apps targeting Android when adding or reviewing media access, permissions, picker dependencies or release readiness.
+
+- [ ] For user-selected photos or videos, use Android Photo Picker with a system document picker fallback. Remove unnecessary READ_MEDIA_IMAGES, READ_MEDIA_VIDEO and READ_EXTERNAL_STORAGE declarations directly from app manifests and remove runtime requests. Keep broad access only for a documented core feature that needs it. Check READ_MEDIA_AUDIO separately for audio features.
+- [ ] Check support on older Android versions, including Android 9 with the Google Play services backport. For Flutter image_picker, verify the installed plugin's useAndroidPhotoPicker setting. Check the backport module declaration when applicable. Test selection, cancellation and retry without a library permission prompt. Keep camera permission separate.
+- [ ] Inspect the merged manifest and merger report for affected variants, especially production release. Trace permissions added by libraries and use tools:node="remove" only where needed to suppress unnecessary inherited permissions. For publication, inspect the final APK or AAB manifest and report which artifacts were verified. A source search alone cannot confirm packaged permissions.
+
+# Responsive UI & Dialog Rules
+
+- Apply these rules when creating or changing UI across projects. Keep changes scoped to the requested screens; do not refactor an entire app merely to adopt these rules.
+- Design for available space, not proportional enlargement of a portrait mockup. Use parent layout constraints (Flutter `LayoutBuilder`) to choose columns, navigation placement, and composition. Orientation alone is insufficient for tablets, split-screen, resizable windows, or the on-screen keyboard.
+- Use stable logical dimensions for controls and design tokens for spacing, radii, icons, and typography. For Flutter/Android, a typical icon is 24 logical pixels with a touch target of at least 48; follow the target platform's accessibility conventions.
+- Do not use font-scaling units such as ScreenUtil `.sp` for container sizes, padding, margins, or touch targets. Avoid unbounded screen-width scaling of text, icons, and controls. Scale artwork or flexible content areas only when the design requires it.
+- Inspect the installed scaling library's actual configuration and resolver behavior before relying on a flag. In ScreenUtil, check `fontSizeResolver`, `minTextAdapt`, and `splitScreenMode`; do not assume the default resolver honors the intended scaling policy.
+- Use named typography styles and bounded layout sizing while preserving user text scaling. Do not disable accessibility text scaling or shrink the entire UI to hide overflow.
+- Prefer reusable adaptive components for navigation, grids, dialogs, and sheets. Keep business logic, state, content, and callbacks shared. Add alternative visual compositions only where space requires them; do not duplicate functional flows for portrait and landscape.
+- Simple dialogs should use one constrained layout. Rich dialogs may switch from stacked to side-by-side content or multiple option columns. Base the decision on usable width and height, including safe areas and keyboard insets.
+- Bound dialog width and height to the usable viewport. Scroll long content independently; keep primary/secondary actions and close controls reachable. Reduce optional decorative artwork before sacrificing content or touch targets. Avoid fixed heights that fail with translated text or larger fonts.
+- Preserve selected tabs, form input, scroll position, and active work across resizing or rotation. Rebuilding a layout must not silently reset user state or dispatch duplicate actions.
+- Validate representative narrow, short-landscape, and large viewports, plus relevant keyboard-open, large-text, and long-translation cases. Use focused tests appropriate to the changed behavior; do not build a whole-device matrix for a small copy edit.
+- When runtime UI validation is requested or needed, inspect actual rendered results and follow the Runtime UI Inspection Rules. Distinguish passing widget tests from device verification; do not claim full-app coverage from a few screens.
+- Introduce shared sizing/layout policies incrementally. Do not change an app-wide scale factor as a shortcut without checking affected screens, dialogs, typography, and portrait behavior.
+
+# Android Device Selection
+
+Use the configured UI tool and identify the intended ready device before acting. Pass its serial explicitly to every targeted command. Ask if the target is ambiguous and stop on disconnect. Read the live accessibility tree before interaction and refresh it after state changes. Prefer selectors. Capture only the intended app surface and exclude sensitive content.
+
 # Runtime UI Inspection Rules
 
 When runtime UI inspection has been explicitly requested or is necessary because static inspection is insufficient for a visual, layout, state-rendering, navigation, tap-target, loading, empty, error, or accessibility issue:
@@ -320,7 +344,7 @@ Never capture or retain unrelated windows, secrets, personal data, or notificati
 # Optional Skill Activation Rules
 
 - Do not activate `runtime-ui-inspection` automatically. Use it only when the user requests a runtime screenshot/visual validation, or when static inspection cannot diagnose a reported runtime UI issue.
-- Do not activate `git-workflow-and-versioning` automatically for ordinary code changes. Use it only for commits, branches, merges, conflict resolution, release/versioning work, or when the user explicitly requests Git workflow guidance.
+- Do not activate `git-workflow-and-versioning` automatically for ordinary code changes. Use it only for commits, pushes, branches, merges, conflict resolution, release/versioning work, or when the user explicitly requests Git workflow guidance.
 - Activate other skills only when their trigger clearly matches the task or the user explicitly requests them.
 - For routine code changes, use the lightweight flow: inspect relevant files, modify, format, run targeted validation, and report the result.
 
@@ -330,7 +354,7 @@ Never capture or retain unrelated windows, secrets, personal data, or notificati
 
 Tri thức xử lý lỗi được quản lý theo mô hình 2 tầng (Hybrid Model):
 - **Tầng 1 - Project Level (`<project>/.ai/bugs/`)**: Chứa chi tiết thực thi (hồ sơ bệnh án cụ thể): manifest (`bugindex.json`, `BUG_INDEX.md`) và shards (`.ai/bugs/<feature>/BUG-<id>.json`) gắn trực tiếp với mã nguồn, symbols, stacktrace và verification steps của từng dự án.
-- **Tầng 2 - Global Level (`~/.gemini/GLOBAL_BUG_PATTERNS.md`)**: Chứa các quy tắc vàng (Golden Rules) và Anti-patterns đã được khái quát hóa từ các lỗi thực tế để áp dụng phòng ngừa lỗi sớm trên tất cả các dự án.
+- **Tầng 2 - Global Level (`~/.codex/GLOBAL_BUG_PATTERNS.md`)**: Chứa các quy tắc vàng (Golden Rules) và Anti-patterns đã được khái quát hóa từ các lỗi thực tế để áp dụng phòng ngừa lỗi sớm trên tất cả các dự án.
 
 ---
 
@@ -346,7 +370,7 @@ Before fixing any bug:
 3. Read:
    - Project-level: `.ai/bugs/BUG_INDEX.md` and `.ai/bugs/bugindex.json`
    - Matching shard: `.ai/bugs/<feature>/BUG-<id>.json`
-   - Global-level: `~/.gemini/GLOBAL_BUG_PATTERNS.md` (để đối chiếu các Anti-pattern kinh điển)
+   - Global-level: `~/.codex/GLOBAL_BUG_PATTERNS.md` (để đối chiếu các Anti-pattern kinh điển)
 
 4. Search for:
    - similar symptoms
@@ -360,7 +384,7 @@ Before fixing any bug:
    - known root causes
    - verified fixes
    - stable implementations
-   - global prevention patterns (~/.gemini/GLOBAL_BUG_PATTERNS.md)
+   - global prevention patterns (~/.codex/GLOBAL_BUG_PATTERNS.md)
 
 Avoid repeating failed debugging attempts.
 
@@ -414,7 +438,7 @@ After fixing a bug:
    - document risky areas
 
 4. **Pattern Promotion (Hybrid Rule)**:
-   - Nếu nguyên nhân gốc và giải pháp mang tính quy luật chung hoặc có nguy cơ tái diễn ở các dự án khác, đúc kết một quy tắc vàng (Golden Rule) hoặc Anti-pattern mới bổ sung vào ~/.gemini/GLOBAL_BUG_PATTERNS.md.
+   - Nếu nguyên nhân gốc và giải pháp mang tính quy luật chung hoặc có nguy cơ tái diễn ở các dự án khác, đúc kết một quy tắc vàng (Golden Rule) hoặc Anti-pattern mới bổ sung vào ~/.codex/GLOBAL_BUG_PATTERNS.md.
 
 ---
 

@@ -5,16 +5,16 @@ description: Generates or modifies UI code. Use when creating screens, widgets, 
 
 # Generate or modify UI
 
-Follow the global planning and retrieval rules. Use [symbol-indexing](../symbol-indexing/SKILL.md) with the relevant platform skill. Open the other platform only for a traced dependency.
+For indexed apps, use `symbol-indexing` to find and update the affected presentation symbols. Follow `gen-logic-code` when the underlying flow also changes.
 
 ## UI behavior
 
-- Locate reusable components, design tokens, state owners, routes and callbacks. Preserve existing navigation and loading, empty and error states. Use the global responsive UI and dialog rules for affected screens.
+- Locate reusable components, design tokens, state owners, routes and callbacks. Preserve navigation, loading, empty and error states. Size layouts from available constraints and keep dialog actions reachable with large text or a keyboard. Use `adapt-legacy-ui` for existing screens that need responsive changes.
 - For Flutter, keep business logic and API calls outside widgets. Bind to existing state conventions, including GetX/Rx where used. Preserve state across resizing and avoid duplicate actions.
 - For Android, respect Activity, Fragment and ViewModel ownership. Keep listeners lifecycle-safe and avoid retaining Activity or Context.
-- Trace affected screen, widget, build method, adapter, lifecycle, listener, navigation and state relationships. Update both sides when a bridge changes. For reported defects use `bug-memory-tracking` and follow the global runtime evidence rules.
+- For reported defects use `bug-memory-tracking`. Use `runtime-ui-inspection` for requested device checks or unresolved rendering issues.
 - Verify relevant viewport and accessibility cases proportionately. Keep simple copy checks focused on encoding, placeholders and layout risk.
 
 ## Finish
 
-Batch stable changes by platform per `symbol-indexing`. Apply the global test and completion rules. Keep checks focused and distinguish source edits, test results and device evidence.
+For screens that wait on an API, verify the failure message remains readable after loading closes, even if a full-screen ad covered the request. Check dismissal and retry without losing input. Report which checks ran on a device.

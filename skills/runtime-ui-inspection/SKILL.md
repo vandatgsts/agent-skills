@@ -22,7 +22,9 @@ Inspect the app as rendered, not only its source code. Capture evidence first, t
 4. Record device/window size, orientation, theme, locale, font scale, and relevant app state when available.
 5. Inspect the screenshot before opening broad source areas.
 
-For Android, follow the global device rules. Read `E:\AndroidUiTools\README.md` on first use or after a change. Run `E:\AndroidUiTools\ui.cmd devices`, identify the intended ready device and pass `--serial <serial>` to every targeted UI command. Confirm ambiguous targets and stop on disconnect. Use fresh UI trees and selectors for navigation. Keep independent state for each device.
+For Android, use the UI tool configured by the project or environment. Read its setup instructions on first use or after a change. With AndroidUiTools, run `ui.cmd devices` from its installation directory and pass `--serial <serial>` to every targeted command. If no tool is configured, use an available equivalent with explicit device selection and accessibility selectors. Report any checks the available tools cannot perform.
+
+Identify the intended ready device before interaction. Ask when ambiguous, stop on disconnect and keep independent state for each serial. Read a fresh UI tree after navigation or state changes. Prefer selectors over coordinates.
 
 Capture only a safe app surface. If the UI tool lacks screenshot support, use `adb -s <serial> exec-out screencap -p` on the confirmed device with binary-safe output handling. Avoid text redirection on Windows PowerShell. Use distinct before, attempt and after filenames. If sensitive content cannot be excluded, skip capture and explain the evidence gap.
 
@@ -36,6 +38,7 @@ Check the captured UI for:
 - incorrect padding, alignment, size, z-order, or safe-area handling;
 - unreadable text, poor contrast, missing icons, or wrong assets;
 - wrong loading, empty, error, selected, disabled, premium, or permission state;
+- API errors hidden behind a loading overlay or full-screen ad. Trace failure and dismissal order, then verify the message is still visible on the intended screen;
 - stale data after an action, duplicate content, or missing content;
 - navigation destination, back behavior, dialog, sheet, keyboard, and system-bar issues;
 - tap targets that are visually misleading or inaccessible;

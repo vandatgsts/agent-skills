@@ -1,6 +1,6 @@
 ---
 name: git-workflow-and-versioning
-description: Use for requested commits, branches, conflict resolution, merges, versioning, releases or Git workflow guidance. Skip routine code edits.
+description: Use for requested commits, pushes (including existing commits), branches, conflict resolution, merges, versioning, releases or Git workflow guidance. Skip routine code edits.
 ---
 
 # Git workflow and versioning
@@ -22,6 +22,7 @@ description: Use for requested commits, branches, conflict resolution, merges, v
 
 ## Special operations
 
+- Before an authorized push, confirm the remote and target branch. Review all outgoing commits and their diff against the current remote tip or intended base for a new branch. Resolve unexpected scope or divergence before pushing. For a push-only request, leave staged and local edits untouched. Push only the intended ref and compare the remote branch SHA with the intended commit before reporting success.
 - For conflicts, inspect both branches and the merge base. Preserve each side's intended behavior and regenerate derived records through the project workflow. Verify resolved paths and relevant tests. Avoid aborting a pre-existing user operation. Ask only if the intended result remains materially unclear.
 - For versioning, identify the source of truth, target release line, latest relevant tags, package version, build number and changelog rules. Keep related version fields consistent. Verify the release diff and tag target before any authorized publication.
 - For history investigation, start with path-scoped log, blame or pickaxe search. Use bisect only with a reliable reproduction and safe isolated checkout, recording the starting state and restoring only the session you started.

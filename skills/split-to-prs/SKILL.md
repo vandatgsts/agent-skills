@@ -44,7 +44,8 @@ If the user has already authorized execution and the split is clear, proceed wit
   fi
   ```
 
-- For each approved slice, create a branch from the right base, stage and commit only the planned files or hunks, then push and open the PR only when authorized.
+- For each approved slice, create a branch from its intended base and commit only the planned files or hunks. Follow `git-workflow-and-versioning` for staging and verification.
+- Review each branch's diff against its own PR base and run focused checks with only that branch's dependencies present. Resolve missing dependencies or adjust the stack before publishing. Push and open PRs only when each action is authorized.
 
 ## 4. Report back
 
