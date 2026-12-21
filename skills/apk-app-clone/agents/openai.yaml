@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clone app từ APK"
+  short_description: "Tái dựng giao diện và chức năng app từ APK"
+  default_prompt: "Dùng $apk-app-clone để kiểm kê APK, truy từng nhánh xử lý, chọn kiến trúc, tái dựng giao diện và logic, đối chiếu với app gốc và kiểm tra hồi quy."

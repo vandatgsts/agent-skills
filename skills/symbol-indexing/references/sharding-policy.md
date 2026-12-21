@@ -7,6 +7,8 @@ This policy is the storage and validation contract shared by Android and Flutter
 - Source code is the only bootstrap input. Do not create an aggregate architecture or symbol JSON as an intermediate artifact.
 - One source update authoritatively replaces every architecture and symbol record owned by that source.
 - Store each full symbol record exactly once.
+- Prefer a qualified owner reference in current descriptive metadata when a configuration literal can be traced to one declaration. Retain the map key for per-placement values. Preserve historical examples and ambiguous matches for review.
+- Finish the initial population with `finish-bootstrap` after the last batch of records. For a populated index, `normalize` previews the same storage cleanup and `normalize --apply` commits verified changes through the existing transaction mechanism.
 - Use deterministic route buckets for lookup by source path, symbol ID, and qualified name.
 - Keep platform entry manifests bounded; they declare layout and statistics rather than enumerating every shard.
 - A complete index uses only V4 schemas. Reject any other schema instead of converting it.
@@ -96,6 +98,8 @@ The `upsert` command accepts a JSON object with schema `code-index-update-v4`:
 
 Every flow, feature, and bridge must have a stable `id`. Omitted arrays mean no change. A source included in `sources` is replaced even if its symbol array is empty.
 
+V5 sync uses the same V4 envelope and includes `expected_generation` (the non-negative integer read during planning) and a SHA-256 `source_hash` on every submitted source. The wrapper checks the generation under its platform lock before applying the batch. Replan if another writer has advanced the generation. Earlier envelopes without this optional guard remain supported.
+
 `init` creates a minimal Markdown summary. Supply `summary_markdown` when architecture, feature, or flow documentation changes; the engine writes it in the same transaction as affected shards and manifests.
 
 ## Identity and routes
@@ -131,6 +135,8 @@ A hard-limit violation fails the operation. Do not minify JSON to evade limits. 
 ## Atomic updates
 
 Stage every changed payload in a sibling temporary file. Write a transaction journal, replace data and route shards, replace entry manifests last, then delete unreferenced source-owned shards. On the next command, finish any journaled transaction before reading manifests.
+
+When a computed payload is byte-identical to the existing file, keep that file in place. Journal only the files that actually change.
 
 Never delete paths outside the project root. Only delete shards explicitly owned by a source route or deterministic named-record path.
 

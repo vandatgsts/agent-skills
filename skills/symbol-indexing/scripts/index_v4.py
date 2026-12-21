@@ -494,7 +494,10 @@ def commit(root: Path, config: PlatformConfig, outputs: dict[Path, Any], deletes
             content = json_text(payload) if isinstance(payload, dict) else str(payload)
             if not content.endswith("\n"):
                 content += "\n"
-            temp.write_bytes(content.encode("utf-8"))
+            encoded = content.encode("utf-8")
+            if target.is_file() and target.read_bytes() == encoded:
+                continue
+            temp.write_bytes(encoded)
             temporary[target] = temp
         data = {
             "schema": "code-index-transaction-v4",
@@ -538,7 +541,7 @@ def init_index(root: Path, config: PlatformConfig, project_name: str) -> None:
     validate_limit("root", index)
     validate_limit("root", symbols)
     commit(root, config, {index_path: index, symbol_path: symbols, summary_path: summary}, set(), {index_path, symbol_path})
-    print(f"Initialized V4 index for {config.platform}")
+    print(f"Initialized V4 index for {config.platform}. Populate with upsert, then run finish-bootstrap.")
 
 
 def route_bucket_path(root: Path, config: PlatformConfig, kind: str, key: str) -> Path:
@@ -900,6 +903,12 @@ def upsert(root: Path, config: PlatformConfig, input_path: Path) -> None:
     if payload.get("schema") != UPDATE_SCHEMA:
         raise SystemExit(f"Input schema must be {UPDATE_SCHEMA}")
     index_path, symbol_path, index, symbol_manifest = load_manifests(root, config)
+    if "expected_generation" in payload:
+        expected = payload["expected_generation"]
+        if type(expected) is not int or expected < 0:
+            raise SystemExit("expected_generation must be a non-negative integer")
+        if expected != index["generation"]:
+            raise SystemExit("Index generation changed; prepare the update again")
     outputs: dict[Path, Any] = {}
     deletes: set[Path] = set()
     route_cache: dict[Path, dict[str, Any]] = {}
@@ -1249,6 +1258,9 @@ def run(config: PlatformConfig) -> None:
     lookup_group.add_argument("--symbol-id")
     lookup_group.add_argument("--qualified-name")
     lookup_parser.add_argument("--record", action="store_true", help="also load the owning record or shards")
+    normalize_parser = commands.add_parser("normalize", help="preview normalization of indexed configuration references")
+    normalize_parser.add_argument("--apply", action="store_true", help="write verified configuration references")
+    commands.add_parser("finish-bootstrap", help="check the populated index and normalize its configuration references")
     commands.add_parser("validate", help="validate the complete V4 index")
     args = parser.parse_args()
     root = args.root.resolve()
@@ -1275,6 +1287,17 @@ def run(config: PlatformConfig) -> None:
             print(json_text(result), end="")
         elif args.command == "validate":
             validate(root, config)
+        elif args.command in {"normalize", "finish-bootstrap"}:
+            finishing = args.command == "finish-bootstrap"
+            if finishing:
+                validate(root, config)
+            from normalize_v5 import run_normalization
+
+            report = run_normalization(root, config, apply=finishing or args.apply)
+            if finishing and report.get("status") == "applied":
+                validate(root, config)
+            if report.get("reviews"):
+                raise SystemExit(2)
 
 
 if __name__ == "__main__":

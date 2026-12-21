@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kịch bản thông báo cho app"
+  short_description: "Triển khai thông báo, deeplink và chiến dịch"
+  default_prompt: "Dùng $mobile-notification-playbook để triển khai kịch bản thông báo cho app này."

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import hashlib
 import sys
 import tempfile
@@ -51,6 +52,29 @@ class DirectIndexTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
+
+    def test_generation_guard_and_unchanged_shard(self) -> None:
+        init_index(self.root, CONFIG, "Fixture")
+        path = self.write_update([self.symbol(1)])
+        payload = json.loads(path.read_bytes())
+        payload["expected_generation"] = 0
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        upsert(self.root, CONFIG, path)
+        shard = next((self.root / CONFIG.symbol_dir / "shards").rglob("*.json"))
+        os.utime(shard, (946684800, 946684800))
+        stamp = shard.stat().st_mtime_ns
+        for invalid in (0, True, None, -1):
+            with self.subTest(generation=invalid):
+                payload["expected_generation"] = invalid
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    upsert(self.root, CONFIG, path)
+        payload["expected_generation"] = 1
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        upsert(self.root, CONFIG, path)
+        self.assertEqual(stamp, shard.stat().st_mtime_ns)
+        self.assertEqual(2, json.loads((self.root / CONFIG.index_manifest).read_bytes())["generation"])
+        validate(self.root, CONFIG)
 
     def write_update(self, symbols: list[dict], *, named: bool = False) -> Path:
         payload = {

@@ -1,6 +1,6 @@
 ---
 name: runtime-ui-inspection
-description: Captures a currently running app screen and inspects the rendered UI for visual or interaction defects. Use when diagnosing layout, clipping, overlap, wrong state, navigation, loading, empty, error, accessibility, or visual-regression bugs in Android, Flutter, web, or desktop apps.
+description: Inspect rendered UI when the user requests runtime validation or static inspection cannot diagnose a visual, accessibility or interaction issue.
 ---
 
 # Runtime UI Inspection
@@ -9,7 +9,7 @@ Inspect the app as rendered, not only its source code. Capture evidence first, t
 
 ## Preconditions
 
-- Confirm the target app, device/window, and scenario are currently running.
+- Confirm the target app, device/window, scenario and running build or source fingerprint before editing. Verify reload or installation before judging a fix.
 - Capture only the intended app surface. Do not include passwords, tokens, personal data, notifications, or unrelated windows in saved evidence.
 - Prefer a fresh screenshot immediately after reproducing the reported state.
 - Do not change product UI or dismiss data-loss dialogs unless the user asks.
@@ -22,11 +22,9 @@ Inspect the app as rendered, not only its source code. Capture evidence first, t
 4. Record device/window size, orientation, theme, locale, font scale, and relevant app state when available.
 5. Inspect the screenshot before opening broad source areas.
 
-For Android, prefer an attached emulator/device screenshot command such as:
+For Android, follow the global device rules. Read `E:\AndroidUiTools\README.md` on first use or after a change. Run `E:\AndroidUiTools\ui.cmd devices`, identify the intended ready device and pass `--serial <serial>` to every targeted UI command. Confirm ambiguous targets and stop on disconnect. Use fresh UI trees and selectors for navigation. Keep independent state for each device.
 
-```powershell
-adb exec-out screencap -p > .ai/ui-inspections/<timestamp>/screen.png
-```
+Capture only a safe app surface. If the UI tool lacks screenshot support, use `adb -s <serial> exec-out screencap -p` on the confirmed device with binary-safe output handling. Avoid text redirection on Windows PowerShell. Use distinct before, attempt and after filenames. If sensitive content cannot be excluded, skip capture and explain the evidence gap.
 
 Use the platform's existing screenshot capability for web or desktop targets. If no capture path is available, ask the user to attach a screenshot rather than guessing from source code.
 

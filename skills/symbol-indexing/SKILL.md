@@ -1,69 +1,71 @@
 ---
 name: symbol-indexing
-description: Builds and incrementally maintains direct V4 symbol indexes for Flutter/Dart and Android Kotlin/Java without an aggregate intermediate index. Use for fast symbol lookup, caller/callee tracing, state and side-effect analysis, routes, callbacks, and platform bridges.
+description: Dùng V5 để tra symbol có kiểm tra source, lần theo callback/bridge và đồng bộ thay đổi theo Git diff cho index Flutter/Android; đọc và ghi trực tiếp kho V4 hiện có.
 ---
 
-# Direct V4 symbol indexing
+# Tra cứu và đồng bộ V5
 
-Maintain symbol data as source-owned semantic shards. Never construct an aggregate symbol collection before writing shards.
+V5 dùng manifest, route và shard V4 của dự án. Hai lệnh dưới đây nằm trong thư mục `scripts` của skill này. `ROOT` là thư mục gốc của dự án; `PLATFORM` là `flutter`, `android` hoặc `ios` khi có manifest tương ứng. Dùng quy ước SDK và scope của dự án. Xem chi tiết đặc thù ở [Flutter](../android-flutter-code-index/SKILL.md) hoặc [Android](../android-kotlin-code-index/SKILL.md).
 
-Use this skill together with the platform skill:
+## Tạo index mới hoặc chuẩn hóa index V4
 
-- `flutter-code-indexing` for Dart and Flutter.
-- `android-kotlin-native-indexing` for Kotlin and Java.
+Khi tạo index, chạy `init`, nạp các lô record bằng `upsert`, rồi chạy `finish-bootstrap` sau lô cuối. Bước cuối kiểm tra độ phủ và chuẩn hóa các bản sao cấu hình đủ bằng chứng trên toàn bộ kho. Khi viết record, giữ giá trị cấu hình ở khai báo trong source và dùng tên symbol (kèm khóa map nếu có) trong mô tả hành vi.
 
-Read [references/sharding-policy.md](references/sharding-policy.md) before initializing, updating, deleting, or validating an index.
+Với kho V4 đang dùng, chạy `normalize` trên từng nền tảng để xem trước. Thêm `--apply` để ghi các thay đổi đủ bằng chứng. Ví dụ với wrapper dự án:
 
-## Persistent entry points
-
-- Flutter architecture manifest: `.ai/indexes/codeindex_flutter.json`
-- Flutter symbol manifest: `.ai/indexes/symbols/flutter_symbols.json`
-- Android architecture manifest: `.ai/indexes/codeindex_android.json`
-- Android symbol manifest: `.ai/indexes/symbols/android_symbols.json`
-
-The entry points contain bounded metadata and layout declarations only. Detailed records live in source-owned shards and deterministic route buckets.
-
-## Update contract
-
-Analyze each changed source file and submit one `code-index-update-v4` record. A source update is an authoritative replacement for that file: it replaces its architecture record, symbols, routes, and source hash together.
-
-Use the platform wrapper:
-
-```powershell
-python <platform-skill>/scripts/index_<platform>_v4.py <project-root> upsert --input <update.json>
+```text
+python .ai/tools/index_project.py flutter normalize
+python .ai/tools/index_project.py flutter normalize --apply
 ```
 
-For a deleted source, use `delete-source`. Run `validate` after structural changes and before reporting index maintenance complete.
+Nếu dùng wrapper đi kèm skill, cú pháp là `python index_flutter_v4.py ROOT normalize --apply` hoặc `python index_android_v4.py ROOT normalize --apply`. Lệnh rà trực tiếp dữ liệu hiện có, kể cả khi Git sạch. Bộ nhận diện tự động tập trung vào ID quảng cáo AdMob. Xem `reviews` để biết các tham chiếu cần đối chiếu, kể cả sau khi phần đủ bằng chứng đã ghi thành công.
 
-Use `lookup --qualified-name`, `lookup --symbol-id`, or `lookup --source`; add `--record` only when the owning data is needed.
+## Hỏi về code
 
-## Symbols
+```text
+python lookup_v5.py ROOT PLATFORM --qualified-name NAME --record --excerpt 4
+```
 
-Index important named code entities, including classes, methods, constructors, fields, state, routes, API calls, lifecycle methods, callbacks, services, repositories, managers, platform-channel calls, and constants.
+[Lookup](scripts/lookup_v5.py) cũng nhận `--source PATH` hoặc `--symbol-id ID`. Kết quả cho biết từng tệp `current`, `stale`, `missing` hoặc `unknown`. Với overload, dùng `--offset` và `--limit`. Khi tệp cũ hoặc symbol chưa được lập chỉ mục, đối chiếu khai báo hiện tại và chỉ ra phần chưa xác minh. Hash khớp xác nhận phiên bản source. Để xác minh quan hệ, kiểm tra chỗ gọi trực tiếp, nơi đăng ký listener, nơi dispatch và handler. Với bridge, lần theo channel/method và kết quả ở cả hai đầu.
 
-Every symbol record must include:
+## Sau khi sửa code
 
-- `name`, `qualified_name`, `type`, `file`, `owner`, and `signature`
-- exact `start_line` and `end_line`
-- `platform`, `language`, visibility, async/suspend information
-- parameters and return type
-- callers, callees, state reads/writes, and side effects
-- related symbols/files, tags, risks, and platform-specific metadata
+Chọn mức theo ảnh hưởng thực tế của từng thay đổi. Nếu một tệp có nhiều loại thay đổi, dùng mức cao nhất cần thiết.
 
-The engine assigns `symbol_id` and `shard_ref`. Do not generate either field manually.
+| Mức | Phạm vi | Xử lý |
+| --- | --- | --- |
+| L0 | Ngoài phạm vi index và không đổi tham chiếu | Bỏ qua index không liên quan. Kiểm tra riêng bản ghi asset, cấu hình hoặc feature nếu có. |
+| L1 | Dời dòng, format, comment hoặc cấu hình thuần mà V5 xác minh được | Xem trước theo nhóm. Để công cụ cập nhật hash, range và metadata liên quan. Chuyển sang L2 nếu có nghi vấn. |
+| L2 | Thân hàm, UI, state, API, callback, bridge hoặc thay đổi chưa xác minh | Đối chiếu diff, khai báo, caller và luồng bị ảnh hưởng. Rà record đầy đủ của từng source trước khi upsert theo nhóm. |
+| L3 | Thêm, xóa, đổi tên, di chuyển file hoặc thay đổi package, module, phạm vi index | Bao gồm đường dẫn cũ và mới. Rà liên kết, route, độ phủ và chạy validation theo phạm vi sau khi ghi. |
 
-## Retrieval
+Trong phiên, dùng lại kết quả tra cứu khi đúng dự án, nền tảng, phạm vi, generation và hash nguồn liên quan. Khi có chỉnh sửa chưa đồng bộ, đọc source hiện tại cho phần bị ảnh hưởng. Làm mới dữ liệu phụ thuộc khi đổi nhánh, đổi cấu hình, có người khác ghi hoặc không chắc phiên bản.
 
-Search in this order:
+Gom các đường dẫn của tác vụ sau khi format, tách theo nền tảng và wrapper. Xem trước một lần cho mỗi nhóm ổn định. Ví dụ với hai tệp cùng phạm vi, thay PATH_A và PATH_B bằng đường dẫn tương đối từ ROOT.
 
-1. Qualified-name route bucket.
-2. Symbol route bucket.
-3. Owning symbol shard.
-4. Architecture, feature, flow, or bridge shard.
-5. Source file only when the indexed metadata is insufficient or code must be edited.
+```text
+python sync_v5.py ROOT PLATFORM PATH_A PATH_B
+python sync_v5.py ROOT PLATFORM PATH_A PATH_B --apply
+```
 
-Use source routes for reverse lookup and deletion. Resolve cross-platform references through qualified names and platform metadata instead of copying full symbol records.
+Chỉ chạy dòng thứ hai khi kết quả là `ready` và đầu vào vẫn khớp. Với `unchanged`, bỏ qua ghi. Với trạng thái `review`, cả nhóm chưa được ghi. Dùng `reviews[].impact` để mở đúng đoạn và rà khai báo liên quan trước khi đọc diff rộng hơn. Xử lý các mục cần thiết rồi kiểm tra cả phần còn lại của nhóm. Không lặp lại cùng lệnh khi chưa xử lý nguyên nhân. Khi có thay đổi tiếp theo, chỉ đồng bộ lại phần bị ảnh hưởng. Giữ một tiến trình ghi cho mỗi kho dùng chung manifest.
 
-## Maintenance invariant
+Khi toàn bộ thay đổi trong phạm vi Git đều thuộc tác vụ, có thể bỏ danh sách đường dẫn. Vẫn xem trước bằng cách bỏ `--apply`.
 
-Never finish a code change with stale source hashes, line ranges, routes, caller/callee links, or architecture references. Update only affected source-owned shards; a complete validation may scan all shards but ordinary writes must remain incremental.
+```text
+python sync_v5.py ROOT PLATFORM --apply
+```
+
+[Sync](scripts/sync_v5.py) tìm thay đổi staged, unstaged và untracked trong scope, rồi ghi một giao dịch cho cả nhóm đã xác minh. Bỏ `--apply` để xem trước. Truyền một hoặc nhiều đường dẫn ngay sau platform để giới hạn phạm vi khi có người cùng sửa. Dùng `--base-ref REV` để tính thêm thay đổi so với một commit, chẳng hạn sau khi chuyển nhánh. Một working tree sạch có thể vẫn có index của nhánh cũ; dùng lookup có kiểm hash, base ref phù hợp hoặc audit khi cần.
+
+- **Giá trị cấu hình.** Chỉ dùng `--config-literal` khi đã biết đó là giá trị cấu hình thuần. V5 kiểm tra phiên bản Git gốc và các bản sao metadata có thể quy về đúng khai báo. ID dùng chung hoặc ngữ cảnh mơ hồ có thể cần rà thủ công. Ở record mô tả hành vi, ưu tiên tham chiếu tới symbol sở hữu giá trị.
+- **Dời dòng.** Khi xác minh được thứ tự dòng code và các khai báo, V5 có thể tính lại range cho thay đổi dòng trống, thụt lề và một số comment đứng riêng. Nội dung multiline hoặc thay đổi có ý nghĩa chưa xác định sẽ cần rà.
+- **Kết quả.** Mã 0 trả báo cáo `ready`, `applied` hoặc `unchanged`. Mã 2 trả danh sách `reviews`; cả nhóm chờ xử lý. Mã 1 báo lỗi lệnh hoặc kho dữ liệu. Sync kiểm generation trước khi ghi và xác minh hash nguồn sau upsert. Wrapper mặc định của dự án là `.ai/tools/index_project.py`; dùng `--wrapper PATH` nếu dự án có wrapper tương thích ở vị trí khác. Flutter/Android có thể dùng wrapper skill với scope mặc định.
+
+## Khi cần rà hoặc audit
+
+Khi `reviews[].impact` tìm được bản Git khớp hash trong index, dùng khoảng dòng cũ và mới để mở đúng phần diff. Danh sách symbol và caller là gợi ý từ phiên bản đã index. Kiểm tra lại từng quan hệ với source hiện tại. Trạng thái `unknown` cho biết chưa có baseline xác minh được.
+
+Với file mới, thay đổi thân hàm, xóa/đổi tên hoặc sửa bridge, mở những khai báo và caller thực sự bị ảnh hưởng. [Helper một source](scripts/prepare_source_update.py) có thể xuất record gốc để rà. Mỗi source trong envelope thay thế toàn bộ architecture và symbol của tệp đó. Cập nhật các liên kết cũ/mới và named record liên quan; dùng wrapper của dự án để upsert envelope đã rà. Với cập nhật chuẩn bị thủ công, dùng `source_hash` của phiên bản đã đọc và `expected_generation` của manifest lúc chuẩn bị.
+
+Sau thay đổi cấu trúc, kiểm route cũ/mới và chạy full validation theo scope. Khi audit, so cây source với route và hash, rồi lấy mẫu quan hệ với code. Báo riêng lỗi đã tồn tại ở module khác. [Schema, giới hạn và cơ chế ghi giao dịch](references/sharding-policy.md)

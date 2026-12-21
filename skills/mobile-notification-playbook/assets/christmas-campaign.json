@@ -1,0 +1,40 @@
+{
+  "id": "christmas_2026",
+  "start_date": "2026-12-01",
+  "end_date": "2026-12-31",
+  "visual": "christmas",
+  "content": {
+    "N3": ["n3_xmas_1", "n3_xmas_2"],
+    "N7": ["n7_xmas_1"]
+  },
+  "translations": {
+    "en": {
+      "n3_xmas_1": {
+        "title": "Become Santa 🎅",
+        "description": "Turn your photo into a festive Santa portrait."
+      },
+      "n3_xmas_2": {
+        "title": "Make a Christmas Card 🎄",
+        "description": "Create a holiday card from your photo and share it with friends."
+      },
+      "n7_xmas_1": {
+        "title": "Try a Snowy Look ❄️",
+        "description": "Come back and give your photo a winter makeover."
+      }
+    },
+    "vi": {
+      "n3_xmas_1": {
+        "title": "Hóa thân thành Santa 🎅",
+        "description": "Biến ảnh của bạn thành chân dung ông già Noel."
+      },
+      "n3_xmas_2": {
+        "title": "Làm thiệp Giáng sinh 🎄",
+        "description": "Tạo thiệp từ ảnh của bạn và gửi lời chúc đến bạn bè."
+      },
+      "n7_xmas_1": {
+        "title": "Thử phong cách tuyết ❄️",
+        "description": "Quay lại và mang không khí mùa đông vào ảnh của bạn."
+      }
+    }
+  }
+}
