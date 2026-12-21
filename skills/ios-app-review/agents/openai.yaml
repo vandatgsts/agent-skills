@@ -1,0 +1,3 @@
+interface:
+  display_name: "iOS App Review"
+  short_description: "Kiểm tra chính sách Apple trước khi gửi duyệt iOS"

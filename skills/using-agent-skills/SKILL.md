@@ -27,6 +27,7 @@ For indexed app questions and edits, use `symbol-indexing` once. Select its Flut
 | Implement controllers, APIs, state or callbacks | `gen-logic-code` | Include UI guidance only when presentation changes. |
 | Inspect rendered behavior | `runtime-ui-inspection` | Use on explicit request or when static evidence cannot resolve a UI issue. Prefer event traces for callback timing. |
 | Reconstruct an app from an APK | `apk-app-clone` | Engage platform, UI and logic skills as their phases begin. |
+| Audit iOS App Store readiness, explain an Apple rejection or refresh the iOS review checklist | `ios-app-review` | Check current Apple sources and storefront exceptions. An audit does not authorize submission or app edits. |
 | Design notification timing, permissions or deep links | `mobile-notification-playbook` | Use for notification behavior. A localized string alone needs a copy check. |
 | Plan, estimate or sequence complex work | `planning-and-task-breakdown` | Planning alone does not authorize implementation. Routine edits need only a brief plan. |
 | Recover missing context or improve retrieval | `context-engineering` | Reserve for an actual context problem or an explicit workflow review. |
