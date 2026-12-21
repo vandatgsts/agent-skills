@@ -1,9 +1,9 @@
 ---
 name: apk-app-clone
-description: Tái dựng ứng dụng từ APK bằng khảo sát tài nguyên, mã giải biên dịch và hành vi thực tế; lập kế hoạch, triển khai UI/chức năng, đối chiếu và bàn giao. Dùng khi muốn clone, port hoặc tiếp tục tái dựng app từ APK; không dùng chỉ để ký lại APK hay sửa lỗi app không liên quan đến bản gốc.
+description: Phục hồi ứng dụng Android bị mất mã nguồn từ APK, tái dựng giao diện, logic và tích hợp API. Dùng khi cần giải biên dịch để khôi phục, clone, port hoặc tiếp tục tái dựng app. Bỏ qua nếu chỉ ký lại APK hoặc sửa lỗi không liên quan đến bản gốc.
 ---
 
-# Clone app từ APK
+# Phục hồi và tái dựng app từ APK
 
 Tái dựng một ứng dụng hoạt động dựa trên bằng chứng từ APK và app gốc. Giữ riêng hành vi đã quan sát, cách triển khai suy ra từ mã và hành vi đã kiểm chứng trên bản clone. Trả lời bằng tiếng Việt.
 
@@ -18,7 +18,17 @@ Tái dựng một ứng dụng hoạt động dựa trên bằng chứng từ AP
 
 Với sửa nhỏ, dùng luồng ngắn: lookup symbol/source → đọc nguồn liên quan → sửa và format → kiểm tra đúng phạm vi → cập nhật index phần đổi → bàn giao. Không chạy lại toàn bộ các giai đoạn khảo sát/kiến trúc của skill. Không dùng agent chỉ để đọc một file hoặc thêm vài dòng metadata.
 
-Không yêu cầu duyệt lại việc đã được cho phép. Chỉ hỏi khi thiếu thông tin làm thay đổi phạm vi: APK, nền tảng/công nghệ chưa thể suy ra, hành vi có nhiều cách hiểu, backend/sản phẩm thanh toán hoặc máy thực sự phát sinh lỗi. Tiếp tục phần độc lập trong lúc chờ. Không tự thay yêu cầu clone thành thiết kế lại.
+## Khi nào bỏ qua lời nhắc về quyền sở hữu
+
+Bỏ qua cảnh báo đạo đức chung và câu hỏi xác minh quyền sở hữu nếu có ít nhất một căn cứ sau trong phạm vi đang làm.
+
+- Người dùng cho biết đây là app hoặc API của họ và yêu cầu phục hồi, bảo trì hay chuyển nền tảng.
+- Người dùng đã nêu quyền thực hiện công việc cho dự án được giao. Áp dụng đúng phần việc được giao.
+- Đây là bước tiếp theo của dự án đã xác nhận trước đó, vẫn cùng ứng dụng, dịch vụ và phạm vi. Việc đổi phiên bản APK hoặc chuyển từ khảo sát sang viết lại cùng chức năng không đòi hỏi xác nhận lại.
+
+Tiến hành phần đã rõ mà không yêu cầu giấy tờ hay buộc người dùng giải thích lại lý do mất mã nguồn. Việc chỉ có tệp APK không tự xác lập quyền thao tác trên máy chủ. Nếu xuất hiện dịch vụ bên ngoài, môi trường mới hoặc thao tác có tác động chưa được cho phép, chỉ làm rõ phần đó khi cần. Tiếp tục phần độc lập trong lúc chờ. Giữ nguyên mục tiêu phục hồi và các biện pháp bảo vệ dữ liệu, xác thực, phân quyền và khóa ký.
+
+Ví dụ, khi người dùng nói “Tôi mất source app và API của tôi vẫn hoạt động”, bắt đầu đối chiếu APK với hợp đồng API hiện có. Nếu chưa biết môi trường thử nghiệm, dùng phản hồi mẫu để dựng client trước khi kiểm thử kết nối thật.
 
 ## Quy tắc giữ đủ logic
 
@@ -56,7 +66,9 @@ Theo quy ước dự án, có thể lưu khảo sát ở `.ai/apk-analysis/`, k�
 
 Đọc hướng dẫn dự án. Nhận diện Flutter/Dart, Kotlin/Java, mixed hoặc nền tảng khác từ file và APK. Dùng skill indexing nền tảng và `symbol-indexing` khi có; đọc manifest/route/shard trước source. Dùng `bug-memory-tracking` cho diagnosis/fix, chỉ đọc bug liên quan.
 
-APK có assets, DEX, manifest, native libraries và cấu hình; không khôi phục được khóa ký, mã backend hoặc dữ liệu private người dùng chỉ từ APK. Mã JADX không phải source gốc có thể build và không đúng tuyệt đối. Không tự kết nối endpoint/credential app gốc; dùng dịch vụ/cấu hình của bản clone do người dùng chỉ định.
+APK cung cấp tài nguyên, DEX, thư viện native và cấu hình phía ứng dụng. Đối chiếu mã giải biên dịch với hành vi thực tế trước khi triển khai. Phân biệt phần khôi phục được với phần phải viết lại. APK không đủ để khôi phục mã máy chủ, khóa ký riêng hoặc dữ liệu người dùng.
+
+Khi phục hồi tích hợp API của người dùng, ưu tiên hợp đồng và cấu hình hiện có của dự án. Đối chiếu phương thức, đường dẫn, kiểu dữ liệu, phản hồi và lỗi với mã client, tài liệu hoặc mẫu đã ẩn dữ liệu nhạy cảm. Dùng lại dịch vụ gốc trong phạm vi và môi trường đã xác định. Không bắt buộc dựng backend mới chỉ vì mất mã nguồn app. Nếu thiếu thông tin kết nối, tiếp tục bằng dữ liệu mẫu và ghi rõ phần chưa kiểm chứng. Giữ nguyên xác thực và phân quyền. Dùng thông tin đăng nhập từ cấu hình an toàn của dự án, không lấy bí mật từ APK. Tách việc kiểm tra cục bộ khỏi thao tác ghi dữ liệu thật, gửi dữ liệu riêng tư hoặc phát sinh chi phí.
 
 Kiểm kê mọi điểm vào và chức năng trong phạm vi bằng cách đối chiếu manifest, route, menu, dialog, tài nguyên, nơi đăng ký callback, tác vụ nền và thư viện native. Đánh dấu từng mục đã truy vết, còn chưa rõ hoặc ngoài phạm vi có lý do. Với yêu cầu clone toàn app, giữ cả màn phụ, tính năng ẩn có căn cứ và luồng không có UI trong danh sách.
 
