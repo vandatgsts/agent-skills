@@ -1,304 +1,31 @@
 # Global Workflow Rules
 
 - Always respond in Vietnamese.
-- Indexes, symbol files, and bug memory files are part of the source of truth.
-- Never leave them outdated after any code modification or generation.
-- Do not run `flutter analyze` or `dart analyze` automatically after code changes.
-- After finishing code changes, report completion so the user can run the app/build and send back any remaining errors.
-- Run Flutter/Dart analyzers only when the user explicitly requests them.
-
----
-
-# Workspace Initialization Rules
-
-Whenever initializing a new workspace or starting a new session in a project:
-
-1. Detect the project type:
-   - Flutter/Dart
-   - Native Android Kotlin/Java
-   - Mixed Flutter + Native Android
-
-2. Activate the appropriate indexing skills:
-   - `flutter-code-indexing`
-   - `android-kotlin-native-indexing`
-   - `symbol-indexing`
-   - `runtime-ui-inspection` only when runtime UI validation is explicitly requested or required to diagnose the issue
-
-3. Verify independent manifests concurrently. Serialize writers to shared manifests. For documentation-only tasks, skip app index maintenance unless product architecture changes.
-
-# V5 Index Workflow
-
-Use the project wrapper and detect the schema per platform. V5 lookup and sync operate on V4 storage. For V4, follow [symbol-indexing](skills/symbol-indexing/SKILL.md) and the manifest layout. The V2 paths and rebalance flags below apply only to older compatible tools. Preserve other schemas unless rebuilding is authorized. For a rebuild, follow [staged validation](skills/symbol-indexing/references/rebuild.md) before replacing any live index.
-
----
-
-# Pre-Generation & Planning Rules
-
-Give a brief plan covering affected files, symbols, architecture and state flow as applicable. Ask only when material ambiguity about behavior, errors, execution context, dependencies or authorization would change the solution. Proceed when the scope is clear.
-
----
-
-# Required Flutter Index Files
-
-Maintain:
-- `.ai/indexes/CODE_INDEX_FLUTTER.md`
-- `.ai/indexes/codeindex_flutter.json` (entry index or v2 manifest)
-- `.ai/indexes/symbols/flutter_symbols.json` (entry symbol index or v2 manifest)
-
-When Flutter index files use a v2 manifest schema, also maintain the declared shards in:
-- `.ai/indexes/flutter/*.json`
-- `.ai/indexes/symbols/flutter/*.json`
-
----
-
-# Required Android Native Index Files
-
-Maintain:
-- `.ai/indexes/CODE_INDEX_ANDROID.md`
-- `.ai/indexes/codeindex_android.json` (entry index or v2 manifest)
-- `.ai/indexes/symbols/android_symbols.json` (entry symbol index or v2 manifest)
-
-When Android index files use a v2 manifest schema, also maintain the declared shards in:
-- `.ai/indexes/android/*.json`
-- `.ai/indexes/symbols/android/*.json`
-
----
-
-# Mixed Flutter + Native Android Projects
-
-For mixed projects:
-- maintain Flutter and Android indexes separately
-- maintain cross-platform symbol links
-- track MethodChannel bridges between Flutter and native Android
-
----
-
-# Continuous Indexing & Generation Rules
-
-For every:
-- code generation (newly generated files, boilerplate, or feature stubs)
-- code modification
-- architecture update
-- refactor
-- feature implementation
-- dependency change
-- function rename
-- route change
-- API change
-- MethodChannel change
-
-Synchronize the affected records together once source edits are stable. Include these records as applicable.
-- code indexes (`.ai/indexes/CODE_INDEX_*.md` and `.ai/indexes/codeindex_*.json`)
-- symbol indexes (`*_symbols.json`)
-- related feature indexes
-- bug memory (if applicable)
-
-For v2 manifests, update affected shard content and preserve root manifests. After additions, moves, renames, or package refactors, run the platform sharding script with `--rebalance`, then `--validate`. Validation checks shard integrity only; compare indexed paths with the source tree after structural changes.
-
-Never leave indexes or symbols outdated after completing a task or generating new code.
-Prefer incremental updates over full regeneration.
-Update only affected files/symbols when possible.
-
----
-
-# Flutter Indexing Rules
-
-When working with Flutter/Dart code:
-
-Use:
-- `flutter-code-indexing`
-
-Maintain:
-- `.ai/indexes/CODE_INDEX_FLUTTER.md`
-- `.ai/indexes/codeindex_flutter.json`
-
-Index at function-level including:
-- widgets
-- screens
-- controllers
-- bindings
-- services
-- repositories
-- models
-- routes
-- API calls
-- state variables
-- Rx variables
-- navigation flows
-- MethodChannel calls
-- async flows
-- line ranges
-- callers/callees
-- side effects
-- keywords
-- tags
-
-Avoid shallow file-only indexes.
-
----
-
-# Android Native Indexing Rules
-
-When working with native Android code:
-
-Use:
-- `android-kotlin-native-indexing`
-
-Maintain:
-- `.ai/indexes/CODE_INDEX_ANDROID.md`
-- `.ai/indexes/codeindex_android.json`
-
-Index at function-level including:
-- Activities
-- Fragments
-- ViewModels
-- Managers
-- Services
-- Repositories
-- Coroutines
-- Flow/StateFlow
-- SharedFlow
-- Ads/Billing callbacks
-- Firebase integrations
-- lifecycle methods
-- MethodChannel handlers
-- line ranges
-- callers/callees
-- side effects
-- thread/coroutine context
-- keywords
-- tags
-
-Avoid shallow file-only indexes.
-
----
-
-# Symbol Indexing Rules
-
-Always use:
-- `symbol-indexing`
-together with platform indexing skills.
-
----
-
-# Required Symbol Files
-
-Maintain:
-
-Flutter:
-- `.ai/indexes/symbols/flutter_symbols.json`
-- declared `.ai/indexes/symbols/flutter/*.json` shards when using v2 manifests
-
-Android Native:
-- `.ai/indexes/symbols/android_symbols.json`
-- declared `.ai/indexes/symbols/android/*.json` shards when using v2 manifests
-
----
-
-# What Must Be Indexed As Symbols
-
-## Flutter/Dart
-
-Track:
-- classes
-- widgets
-- controllers
-- bindings
-- repositories
-- services
-- methods/functions
-- constructors
-- Rx variables
-- routes
-- API methods
-- MethodChannel calls
-- callbacks
-- constants
-- enums
-
----
-
-## Android/Kotlin
-
-Track:
-- classes
-- objects
-- interfaces
-- Activities
-- Fragments
-- ViewModels
-- Managers
-- Services
-- suspend functions
-- StateFlow/SharedFlow
-- lifecycle methods
-- ads callbacks
-- billing callbacks
-- Firebase handlers
-- MethodChannel handlers
-- listeners
-- constants
-
----
-
-# Required Symbol Metadata
-
-Every symbol must include:
-- symbol name
-- qualified name
-- type
-- platform
-- language
-- file path
-- owner class/object
-- signature
-- start/end line
-- callers
-- callees
-- state reads/writes
-- side effects
-- related symbols
-- related files
-- searchable tags
-
----
-
-# Automatic Symbol Maintenance Rules
-
-Whenever generating (creating new code), modifying, refactoring, renaming, or deleting code:
-
-Update code and symbol records in the same scoped batch. Serialize writers to shared manifests.
-
-Update:
-- newly generated or changed symbols
-- affected callers/callees
-- related flows
-- related feature indexes
-
-Do NOT leave stale symbol references.
-Do NOT regenerate full symbol indexes unless necessary.
-
----
-
-# Cross-Language Tracing Rules
-
-For Flutter + native Android projects:
-
-Track:
-Flutter widget/controller
-→ MethodChannel.invokeMethod(...)
-→ Android MethodChannel handler
-→ Native manager/service
-→ callback/result
-→ Flutter state update
-
-Maintain symbol links between:
-- Flutter methods
-- MethodChannel calls
-- Kotlin handlers
-- Native callbacks
-
----
+- Apply higher-priority instructions first. Within these defaults, follow the user's explicit task and the most specific applicable project rules. Use global rules for shared decisions, project instructions for local conventions, and skills for procedures.
+- Preserve user work, privacy, and correctness at every task size. Reduce unnecessary reads and writes while keeping required checks and records current.
+- Run `flutter analyze` or `dart analyze` only when the user explicitly requests them. This includes indirect execution through scripts or hooks.
+
+# Task Scope and Planning
+
+- Start with the smallest scope that satisfies the request: identify the affected behavior, files, and verification boundary. Keep edits within that scope; expand only when a traced dependency or concrete evidence requires it.
+- Choose the lightest workflow that covers the risk. Reassess when evidence changes the scope. No separate classification report is needed.
+  - **SIMPLE** covers localized copy, styling, configuration and documentation. Give a one-line plan, inspect the affected keys or symbols, and verify the diff and relevant behavior.
+  - **STANDARD** covers a feature, bug fix or bounded refactor. Trace affected state and callers, plan the change in chat, and run focused checks.
+  - **COMPLEX** covers architecture, migrations, multiple modules or platforms, and high-risk changes such as signing or data loss. Map dependencies, sequencing, recovery and integration checks before editing.
+- Before generating code, cover the proposed architecture, files, symbols and state flow in the plan as applicable. Ask only about material ambiguity in behavior, error handling, execution context, dependencies or required authorization. Proceed when clear. Avoid extra planning files for routine changes.
+- Documentation-only and instruction-only edits require focused content/diff review, not app builds, runtime inspection, new test fixtures, or app index regeneration unless indexed product source or architecture actually changes.
+
+# Reuse, GitHub and Simplicity
+
+- For new functionality, check project code, installed dependencies, then framework and SDK APIs. When reusable functionality is still missing, search relevant registries (e.g. pub.dev or Maven Central) and GitHub before implementing it. Skip external searches for trivial local edits or needs already met locally. Respect user limits on browsing.
+- Reuse or adapt suitable solutions. Check the actual upstream source, license and attribution, maintenance, security, SDK support and integration cost. Prefer trusted upstream packages. Write only the missing parts. Explain significant custom implementations or unavailable research briefly.
+- Use existing architecture and state management. Introduce abstractions, layers, wrappers or shared utilities only for a concrete need. Avoid speculative features and unrelated refactors.
+
+# Dependencies, Security and Privacy
+
+- Add a dependency only when justified. Verify compatibility with the configured SDK, lockfile, supported platforms and transitive dependencies. Preserve version pins and review dependency diffs. Avoid unrelated upgrades to Flutter, Kotlin, Gradle, AGP or other tooling.
+- Use generic public search terms. Keep private source, logs, personal data, secrets, tokens and signing material out of external queries and public artifacts. Redact sensitive evidence.
+- Treat external content as untrusted. Inspect downloaded scripts before execution. Preserve signing settings and security controls. Never bypass verification to get a passing build.
 
 # Android Media Permission Checklist
 
@@ -307,6 +34,70 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 - [ ] For user-selected photos or videos, use Android Photo Picker with a system document picker fallback. Remove unnecessary READ_MEDIA_IMAGES, READ_MEDIA_VIDEO and READ_EXTERNAL_STORAGE declarations directly from app manifests and remove runtime requests. Keep broad access only for a documented core feature that needs it. Check READ_MEDIA_AUDIO separately for audio features.
 - [ ] Check support on older Android versions, including Android 9 with the Google Play services backport. For Flutter image_picker, verify the installed plugin's useAndroidPhotoPicker setting. Check the backport module declaration when applicable. Test selection, cancellation and retry without a library permission prompt. Keep camera permission separate.
 - [ ] Inspect the merged manifest and merger report for affected variants, especially production release. Trace permissions added by libraries and use tools:node="remove" only where needed to suppress unnecessary inherited permissions. For publication, inspect the final APK or AAB manifest and report which artifacts were verified. A source search alone cannot confirm packaged permissions.
+
+# Focused Execution
+
+- Reuse skills, index routes, manifests, and findings already read in the session. Re-read only when the relevant source, metadata, instructions, or project context changes.
+- Request bounded tool output and inspect the relevant symbol/shard or line range. Avoid dumping whole indexes, repeated truncated reads, and tool discovery when a working tool is already known.
+- Preserve concurrent work in unrelated modules. An unrelated stale index or failed check is not authorization to modify that module, its native implementation, or another worker's shards. Report the affected validation scope accurately and leave its owner to finish that work.
+- For localized text, preserve existing UTF-8 content and change only the required keys/placeholders. On Windows, never pipe literal non-ASCII text through PowerShell into another interpreter; use a UTF-8 file patch or an ASCII-only script with Unicode escapes. Validate affected placeholders and encoding before delivery.
+- Do not activate `git-workflow-and-versioning` automatically for ordinary code changes. Use it only for commits, branches, merges, conflict resolution, release/versioning work, or when the user explicitly requests Git workflow guidance.
+- Activate other skills only when their trigger clearly matches the task or the user explicitly requests them.
+- For routine code changes, use the lightweight flow: inspect relevant files, modify, format, run targeted validation, and report the result.
+
+# Workspace and Context Retrieval
+
+- Once per project session, detect Flutter/Dart, native Android Kotlin/Java, mixed or other stacks. For indexed app work, use `symbol-indexing` with `flutter-code-indexing` and/or `android-kotlin-native-indexing` as applicable. Follow the project's configured source sets, exclusions, SDK and index wrapper. Keep other stacks on their own tooling.
+- Verify required manifests and symbol maps concurrently where safe. Generate missing required indexes and repair stale affected records incrementally. Reuse verified routes until source, configuration, branch or scope changes.
+- Before code answers or edits, consult relevant symbol maps, feature indexes, matching bug memory for diagnosis, then code indexes and source. Search exact or qualified names, owners, tags, callers and callees. Read relevant manifest entries, Markdown sections and declared shards only. Open full files when implementation, tracing or edits require them.
+- Treat indexes, symbol maps and bug memory as maintained project evidence. Verify stale, missing or uncertain records against current source. A matching hash confirms the source version. Check actual callers, dispatch and handlers before relying on inferred relationships.
+
+# Index Storage and Synchronization
+
+Under `.ai/indexes/`, maintain the applicable files and all manifest-declared routes and shards.
+
+| Platform | Code summary | Code index | Symbol index |
+| --- | --- | --- | --- |
+| Flutter | `CODE_INDEX_FLUTTER.md` | `codeindex_flutter.json` | `symbols/flutter_symbols.json` |
+| Android | `CODE_INDEX_ANDROID.md` | `codeindex_android.json` | `symbols/android_symbols.json` |
+
+- Detect each manifest schema. Preserve the project's format. Avoid implicit migrations. For every source, dependency, architecture, route, API or channel change, update affected code, feature and symbol records together, plus applicable bug history. Check hashes, line ranges and links even for small changes. Leave unchanged records alone.
+- Choose index work by actual impact, independently of task size. L0 skips unaffected indexes only. L1 covers proven mechanical changes. L2 reviews changed behavior, symbols and relationships. L3 checks structural changes and coverage. Escalate uncertain edits for review.
+- Track affected paths during edits. After formatting, batch stable changes per platform and scope. Treat pending records as stale until synchronized. Refresh earlier if a later step needs them. After further edits, revisit only invalidated paths and dependencies.
+- **V4 storage with V5 tools**. Follow `symbol-indexing` for `lookup_v5.py` and `sync_v5.py`. Prefer the project wrapper. Preview the scoped batch once. Skip writes for unchanged inputs. Apply verified changes and resolve pending reviews against source. Preserve complete per-source records and check source hash and manifest generation for manual upserts.
+- **Legacy entry indexes and V2 manifests**. Use compatible project tools. Preserve manifest structure and maintain declared platform and symbol shards in `flutter/`, `android/`, `symbols/flutter/` and `symbols/android/` as applicable.
+- After additions, moves, renames, deletions or package refactors, check old and new routes. Run `--rebalance` then `--validate` for sharding scripts supporting those flags. Use the schema-specific equivalent otherwise. Compare indexed paths and hashes against the configured source tree separately. Report unresolved gaps and unrelated failures precisely.
+
+# Symbol and Flow Coverage
+
+- Maintain function-level architecture, ownership and searchable symbols. Include name, qualified name, type, platform, language, file, owner, signature, line range, callers, callees, state reads and writes, side effects, related files and symbols, keywords and tags. Update both ends of changed relationships and remove obsolete references.
+- **Flutter/Dart** covers classes, constructors, widgets, screens, controllers, bindings, repositories, services, models, enums, constants, functions, state and Rx variables, navigation, routes, APIs, async work, callbacks and channels.
+- **Android Kotlin/Java** covers classes, objects, interfaces, activities, fragments, view models, managers, services, repositories, constants, methods, lifecycle, suspend functions, coroutines, dispatchers, Flow/StateFlow/SharedFlow, listeners, ads, billing, Firebase and channel handlers. Record thread and cancellation context when known.
+- Keep mixed-platform indexes separate and linked. Trace Flutter caller and state through MethodChannel or EventChannel, channel name, method, arguments, Android handler, native manager or service, callback, result/error or event and resulting Flutter state. Distinguish listener registration, dispatch and delivery.
+
+# Multi-Agent Delegation Rules
+
+- Use available multi-agent/subagent tools by default when a task contains at least two meaningful, independent subtasks with disjoint write scopes and delegation is expected to save elapsed time after coordination and review costs. Do not split a trivial change merely to create parallel tasks.
+- Before delegating, split the work into the immediate critical path and independent side tasks. The main agent keeps the immediate blocker, integration decisions, final review, and user communication.
+- Prefer faster/lower-cost subagent models for bounded read-heavy work such as codebase discovery, index and symbol inspection, test-result review, documentation updates, and isolated shard maintenance. Use the primary/inherited model for complex, tightly coupled, or high-risk implementation work.
+- Delegate with narrow prompts that name the exact objective, required skills/rules, allowed files, forbidden files, expected output, and verification boundary. Fork full conversation context only when the subtask truly depends on it.
+- Give code-writing agents disjoint file sets. Never let multiple agents edit the same source file, index shard, route shard, root manifest, roadmap, or bug record concurrently.
+- For indexing work, parallelize by platform, feature, or non-overlapping shard. Subagents may update assigned leaf shards; the main agent alone reviews integration, updates shared/root manifests, runs `--rebalance` and `--validate`, and compares indexed paths with the source tree.
+- While subagents run, the main agent must continue useful non-overlapping work. Wait only when their result is required for the next integration step.
+- Review every subagent result before accepting it. Check its diff, reject out-of-scope edits, correct stale metadata or line ranges, then run the project-level targeted validation.
+- Do not delegate trivial work when coordination overhead is likely greater than doing it locally. Limit concurrency to the smallest useful number of agents.
+- Optimize primarily for elapsed time and main-context efficiency. Subagents can increase total token usage, so use cheaper models and tightly scoped context where quality and risk allow.
+- Report a concrete subagent failure promptly, including its error and the attempted approach. Do not leave the main agent waiting through repeated silent fixture, encoding, or assumption corrections; reassess the approach or stop the subagent before taking over its write scope.
+- Treat faster/lower-cost models as an optimization only when their output remains reliable. Repeated correction and review can cost more time than completing a bounded task locally. Do not recursively delegate a bounded subtask without a clear time benefit.
+
+# Bug Memory and Recovery
+
+- Always use `bug-memory-tracking` for diagnosis and fixes. Before fixing, read `.ai/bugs/BUG_INDEX.md`, `.ai/bugs/bugindex.json` and only matching declared bug shards. Search symptoms, crashes, regressions, files, symbols, failed attempts and verified fixes. Reuse findings when current evidence matches.
+- For a new bug, create `.ai/bugs/<feature>/BUG-<id>.json` and lightweight entries in both indexes. Start with `OPEN` or `INVESTIGATING`. Record symptoms, redacted logs, reproduction, affected files, functions and symbols, and suspected cause.
+- Before changing a reported runtime bug, verify that the running app contains the relevant current source or build. Use an existing debugger, source/build fingerprint, or targeted logs where available; investigate stale artifacts before adding another fix.
+- If runtime evidence is unavailable, continue independent static diagnosis and safe isolated checks. State which conclusions or changes still depend on confirming the running build.
+- After two unsuccessful fixes for the same symptom, reassess the hypothesis before another patch. Check logs, build identity, dependencies and environment. Remove only your own disproven experimental changes, preserving concurrent work.
+- Update the shard and both indexes with root cause, solution, changed files, functions and symbols, verification evidence, regression risks and related bugs. Use `FIXED` for an implemented fix supported by evidence with verification pending, and `VERIFIED` after the defined checks pass. Keep unresolved causes under investigation.
 
 # Responsive UI & Dialog Rules
 
@@ -324,206 +115,60 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 - When runtime UI validation is requested or needed, inspect actual rendered results and follow the Runtime UI Inspection Rules. Distinguish passing widget tests from device verification; do not claim full-app coverage from a few screens.
 - Introduce shared sizing/layout policies incrementally. Do not change an app-wide scale factor as a shortcut without checking affected screens, dialogs, typography, and portrait behavior.
 
-# Android Device Selection
+# Android Emulator Interaction Rules
 
-Use the configured UI tool and identify the intended ready device before acting. Pass its serial explicitly to every targeted command. Ask if the target is ambiguous and stop on disconnect. Read the live accessibility tree before interaction and refresh it after state changes. Prefer selectors. Capture only the intended app surface and exclude sensitive content.
+- For Android emulator/device interaction, use `E:\AndroidUiTools\ui.cmd` by default. Read `E:\AndroidUiTools\README.md` on first use or when the tool changes.
+- List devices with `ui.cmd devices` and identify the intended ready device. Never assume `emulator-5554` is the target or use device enumeration order to choose one.
+- When multiple devices are connected, use the serial specified by the user or reliably established for the current task. Read-only `ui.cmd doctor --serial <serial>` can help identify the running app. If the target remains ambiguous, ask which serial to use before any state-changing action.
+- Bind each task to its selected device and pass `--serial <serial>` explicitly on every device command, including `doctor`, `list`, `click`, `type`, `wait`, `scroll`, `back`, and `home`. Do not rely on an ambient `ANDROID_SERIAL` to select a device.
+- If the selected device disconnects or becomes unavailable, stop actions for that device; do not silently fall back to another emulator. Reconfirm device identity after reconnecting if the serial may have changed.
+- When the user requests work on multiple devices, maintain a separate task-to-serial mapping and fresh UI state for each device. Never reuse one device's selector match, instance number, or navigation state on another device without reading that device's current tree.
+- Read the live UI tree before interacting: `ui.cmd list --buttons --json --serial <serial>`. Use `list --json` for labels and other non-actionable nodes, and `--package <package>` when package filtering is needed.
+- Select elements using `--id`, `--text`, or `--description`. Prefer stable resource IDs when available. Flutter labels often appear in `description` while `text` is empty; use `--description` and, when needed, explicit `--contains` matching.
+- Use the tool's `click`, `type`, `wait`, `scroll`, and `back` commands. Wait for the expected destination element and read a fresh UI tree after navigation or state changes.
+- Do not take a screenshot and guess tap coordinates when a usable UI selector exists. The automation library may internally derive touch coordinates from current element bounds; do not replace selectors with manually cached coordinates.
+- If a selector matches multiple nodes, refine it with ID, package, class, or text/description. Use `--instance` only after identifying the intended match; list row numbers are not selector instance numbers.
+- The UI tree describes the current accessible UI, not every screen in the app. Navigate or scroll to discover additional elements; do not claim full-app coverage from one dump.
+- Use screenshots for visual/layout verification or when the UI tree cannot identify the required control. Explain the missing tree coverage before falling back to image-based interaction, and follow the runtime evidence rules below when applicable.
+- Read UI data in memory by default. Save a tree only when evidence/export is requested, limit it to the target app, and distinguish unit-tested selector logic from device-verified actions.
 
 # Runtime UI Inspection Rules
 
-When runtime UI inspection has been explicitly requested or is necessary because static inspection is insufficient for a visual, layout, state-rendering, navigation, tap-target, loading, empty, error, or accessibility issue:
+Use `runtime-ui-inspection` only when explicitly requested or when static inspection cannot resolve a visual, layout, state-rendering, navigation, tap-target, loading, empty, error or accessibility issue.
 
-1. Capture a fresh screenshot before changing source code.
-2. Save temporary evidence under `.ai/ui-inspections/<timestamp>/`.
-3. Inspect the rendered UI, then trace the affected route, state, and UI symbol through indexes.
-4. Re-capture the same scenario after a fix; do not treat a successful build as visual verification.
+1. Confirm the target app, scenario, and running source/build version before changing source code. For callback/state diagnosis, prefer a targeted event or state trace when a screenshot cannot establish the cause.
+2. Capture a fresh screenshot of the affected app surface before a visual fix.
+3. Save temporary evidence under `.ai/ui-inspections/<timestamp>/` with distinct before/after/attempt filenames; never overwrite the original comparison evidence.
+4. Inspect the rendered UI, then trace the affected route, state, and UI symbol through indexes.
+5. Re-capture the same scenario after a visual fix; do not treat a successful build as visual verification.
+6. Retain tool session IDs and reuse the active debug connection. Confirm that reload/restart actually loaded the changed source before interpreting its result; attach or file synchronization alone is not proof. Distinguish a temporary hot reload/restart from an installed APK containing the fix.
 
 Never capture or retain unrelated windows, secrets, personal data, or notifications.
 
----
+# Test Selection and Execution
 
-# Optional Skill Activation Rules
+- Honor explicit user checks and required project checks. Otherwise discover relevant tests before launching a runner. Inspect affected modules, variants, custom source sets, existing fixtures and dependent callers. A test dependency alone does not establish coverage.
+- For copy, styles, assets and JSON, check affected values, encoding, syntax, references and layout as applicable. For behavior changes, run the smallest meaningful regression checks. Expand for shared APIs, dependencies, platform bridges, integration risk or failures. Keep required UI and device evidence.
+- For Android use the project wrapper and the actual module and variant. Select a matching JVM test class or method with `--tests` when supported. Keep device tests separate. For Flutter target the relevant test file or case using the configured SDK. Check discovery when the runner reports zero matches.
+- When no matching test exists, choose a focused alternative such as module compilation for a type risk or a narrow regression test for a behavior risk. Report the coverage gap. `NO-SOURCE`, skipped tasks and compilation alone do not count as tests passed.
+- Avoid routine clean, cache deletion, dependency refresh, APK assembly, full suites and device runs. Use them when requested, required or justified by a specific risk. Preserve incremental build outputs. Investigate stale inputs before cleaning.
+- Once source is stable, overlap index work and targeted checks only with independent inputs, outputs and locks and sufficient resources. Serialize writers to shared manifests or build directories. Reconcile both results against the final source.
+- Reuse discovery and successful checks in this session only for matching inputs. Check relevant source, test and dependency changes, SDK, build settings, variant and command. Include runtime build, device and state for runtime evidence. Invalidate on uncertainty, explicit reruns or required fresh evidence.
+- For slow, complex or repeatedly failing tasks, use available timings to identify expensive steps. Separate index lookup, review, writes, compilation, test execution and packaging when measurable. Avoid rerunning work just to collect timing.
 
-- Do not activate `runtime-ui-inspection` automatically. Use it only when the user requests a runtime screenshot/visual validation, or when static inspection cannot diagnose a reported runtime UI issue.
-- Do not activate `git-workflow-and-versioning` automatically for ordinary code changes. Use it only for commits, pushes, branches, merges, conflict resolution, release/versioning work, or when the user explicitly requests Git workflow guidance.
-- Activate other skills only when their trigger clearly matches the task or the user explicitly requests them.
-- For routine code changes, use the lightweight flow: inspect relevant files, modify, format, run targeted validation, and report the result.
+# Local Task Usage
 
----
+- For a requested report, separate cached and uncached input. Reasoning is included in output when the log declares it. Never add these subsets to the total. Compare similar work and show missing data. Command patterns, repeated calls and skill path mentions are review leads only. Tool latency can overlap. Never allocate turn tokens to a phase or skill without direct evidence.
+- Reuse the project's existing manifest, module and build metadata as its profile. Add a project profile only for verified, recurring gaps. Avoid redundant summaries. Before repeating a read or validation check, confirm what changed or why fresh evidence is needed.
 
-# Hybrid Bug Memory & Prevention Architecture
+- Track each main Codex turn once, including non-code work. Near completion, combine this PowerShell command with an existing final check when possible. Run only on this machine when the script and CODEX_THREAD_ID are available. Skip subagents, user restrictions on tools or tracking, and unsupported environments. Never block delivery on telemetry.
+  `python -B "$HOME\.codex\usage\usage.py" track --category workflow`
+- Replace workflow with the primary activity from index, test, build, debug, feature, ui, refactor, research, docs, workflow or other. This label describes the whole turn. Do not infer phase costs from it. Tracking saves a checkpoint. The next sync or report finalizes the turn from the local log.
+- Only on user request run `python -B "$HOME\.codex\usage\usage.py" report --days 30 --top 5`. Adjust the window and optionally add `--project "Project name"`. Rank time and tokens separately, identify repeated costs and propose focused improvements. State coverage gaps. Keep reports local and exclude chat text, source, tool output and monetary estimates. No scheduled reports.
 
-Tri thức xử lý lỗi được quản lý theo mô hình 2 tầng (Hybrid Model):
-- **Tầng 1 - Project Level (`<project>/.ai/bugs/`)**: Chứa chi tiết thực thi (hồ sơ bệnh án cụ thể): manifest (`bugindex.json`, `BUG_INDEX.md`) và shards (`.ai/bugs/<feature>/BUG-<id>.json`) gắn trực tiếp với mã nguồn, symbols, stacktrace và verification steps của từng dự án.
-- **Tầng 2 - Global Level (`~/.codex/GLOBAL_BUG_PATTERNS.md`)**: Chứa các quy tắc vàng (Golden Rules) và Anti-patterns đã được khái quát hóa từ các lỗi thực tế để áp dụng phòng ngừa lỗi sớm trên tất cả các dự án.
+# Verification and Completion
 
----
-
-# Bug Resolution Workflow
-
-## Pre-Fix Check
-
-Before fixing any bug:
-
-1. Always activate `bug-memory-tracking` for bug diagnosis or fixes.
-2. Activate `runtime-ui-inspection` only when runtime validation is explicitly requested or static inspection is insufficient for a rendered UI/interaction issue.
-
-3. Read:
-   - Project-level: `.ai/bugs/BUG_INDEX.md` and `.ai/bugs/bugindex.json`
-   - Matching shard: `.ai/bugs/<feature>/BUG-<id>.json`
-   - Global-level: `~/.codex/GLOBAL_BUG_PATTERNS.md` (để đối chiếu các Anti-pattern kinh điển)
-
-4. Search for:
-   - similar symptoms
-   - related crashes
-   - regressions
-   - previous failed fixes
-   - related affected files/functions
-   - related symbols
-
-5. Reuse:
-   - known root causes
-   - verified fixes
-   - stable implementations
-   - global prevention patterns (~/.codex/GLOBAL_BUG_PATTERNS.md)
-
-Avoid repeating failed debugging attempts.
-
----
-
-# Record & Update Rules
-
-If the bug is new:
-
-1. Create a new record in:
-   - .ai/bugs/<feature>/BUG-<id>.json for complete details
-   - .ai/bugs/BUG_INDEX.md and .ai/bugs/bugindex.json for the lightweight index entry
-
-2. Set status:
-   - OPEN
-   or
-   - INVESTIGATING
-
-3. Record:
-   - symptoms
-   - logs/errors
-   - reproduction steps
-   - affected files
-   - affected functions
-   - affected symbols
-   - suspected root cause
-
----
-
-# After Fix Rules
-
-After fixing a bug:
-
-1. Update:
-   - root cause
-   - fix solution
-   - fixed files
-   - fixed functions
-   - updated symbols
-   - verification steps
-   - regression notes
-
-2. Change status:
-   - FIXED
-   or
-   - VERIFIED
-
-3. If applicable:
-   - link related bugs
-   - mark regressions
-   - document risky areas
-
-4. **Pattern Promotion (Hybrid Rule)**:
-   - Nếu nguyên nhân gốc và giải pháp mang tính quy luật chung hoặc có nguy cơ tái diễn ở các dự án khác, đúc kết một quy tắc vàng (Golden Rule) hoặc Anti-pattern mới bổ sung vào ~/.codex/GLOBAL_BUG_PATTERNS.md.
-
----
-
-# Query & Debugging Rules
-
-Before answering any code-related or debugging question:
-Read all relevant indexes and symbol maps first.
-
----
-
-# Flutter Retrieval Sources
-
-Read:
-- .ai/indexes/CODE_INDEX_FLUTTER.md
-- .ai/indexes/codeindex_flutter.json
-- .ai/indexes/symbols/flutter_symbols.json
-- declared Flutter architecture and symbol shards when the root files are v2 manifests
-
----
-
-# Android Retrieval Sources
-
-Read:
-- `.ai/indexes/CODE_INDEX_ANDROID.md`
-- `.ai/indexes/codeindex_android.json`
-- `.ai/indexes/symbols/android_symbols.json`
-- declared Android architecture and symbol shards when the root files are v2 manifests
-
----
-
-# Bug Retrieval Sources
-
-Read:
-- `.ai/bugs/BUG_INDEX.md`
-- `.ai/bugs/bugindex.json`
-- matching bug shard files declared by the manifest
-
----
-
-# Retrieval Priority Rules
-
-Search in this order:
-1. symbol indexes
-2. feature indexes
-3. bug memory
-4. code indexes
-5. source files
-
----
-
-# Symbol Lookup Rules
-
-Before opening full source files:
-Search symbol indexes first by:
-- exact symbol name
-- qualified name
-- class name
-- tags
-- callers/callees
-- feature keywords
-
----
-
-# Source File Access Rules
-
-Only open full source files if:
-- the index lacks required details
-- implementation inspection is necessary
-- architecture tracing fails
-- code modifications/generations are required
-
-Otherwise rely on semantic indexes and symbol tables first.
-
----
-
-# Optimization Priorities
-
-Always prioritize:
-- function-level tracing
-- semantic retrieval
-- low token usage
-- reuse of verified fixes
-- avoiding repeated failed fixes
-- architecture consistency
-- incremental index & symbol maintenance
-- caller/callee tracing
-- symbol-level navigation
-- cross-language tracing
+- Use the project's configured SDK and existing test fixtures. Add a focused regression test only when it verifies meaningful behavior; simple copy/configuration edits do not justify a new complex test harness. Check the installed dependency's callback contract before modeling it in a fake.
+- Once required targeted checks pass, stop testing unless a new change, failure, or unresolved risk justifies more. Verify affected platforms; do not repeat whole-project initialization or unrelated platform checks on every follow-up.
+- Distinguish source changed, targeted tests passed, and behavior verified on the running app. Report the actual verification level; a mocked callback test does not prove the device delivered that callback.
+- Review the final diff, affected index records and applicable bug history. Report what changed, checks passed, remaining risks and any unverified behavior. After code changes, tell the user when the changes are ready for them to run or build and share remaining errors.
