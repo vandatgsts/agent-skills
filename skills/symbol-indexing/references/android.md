@@ -1,13 +1,8 @@
----
-name: android-kotlin-native-indexing
-description: Tra cứu và cập nhật symbol Android Kotlin/Java trong index qua workflow V5 khi lần theo lifecycle, coroutine, callback SDK hoặc đầu Android của platform channel.
----
-
 # Android Kotlin/Java V5
 
-Dùng workflow chung để chọn phạm vi tra cứu, cập nhật hoặc audit. Ưu tiên wrapper dự án để giữ đúng module, source set và quy tắc loại mã sinh. Khi dự án dùng cấu hình mặc định, dùng wrapper Android đi kèm. [Workflow chung](../symbol-indexing/SKILL.md) · [Wrapper Android](scripts/index_android_v4.py)
+Dùng workflow chung để chọn phạm vi tra cứu, cập nhật hoặc audit. Ưu tiên wrapper dự án để giữ đúng module, source set và quy tắc loại mã sinh. Khi dự án dùng cấu hình mặc định, dùng wrapper Android đi kèm. [Workflow chung](../SKILL.md) · [Wrapper Android](../platforms/android.py)
 
-Khi dựng lại, [đối chiếu index tạm với source thật](../symbol-indexing/references/rebuild.md) bằng `validate --source-root` trước khi thay index đang dùng.
+Khi dựng lại, [đối chiếu index tạm với source thật](rebuild.md) bằng `validate --source-root` trước khi thay index đang dùng.
 
 ## Khi đọc hoặc cập nhật symbol Android
 

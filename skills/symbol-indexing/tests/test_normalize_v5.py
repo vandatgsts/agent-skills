@@ -6,10 +6,9 @@ import sys
 import tempfile
 import unittest
 
-SKILLS = Path(__file__).resolve().parents[2]
-FLUTTER_SCRIPTS = SKILLS / 'android-flutter-code-index' / 'scripts'
-sys.path.insert(0, str(FLUTTER_SCRIPTS))
-from index_flutter_v4 import CONFIG
+SKILL = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SKILL))
+from platforms.flutter import CONFIG
 from index_v4 import UPDATE_SCHEMA, init_index, named_path, upsert, validate
 from v5_normalize import plan_normalization
 
@@ -51,7 +50,7 @@ class ExistingIndexNormalizationTests(unittest.TestCase):
                 if p.is_file() and not p.name.startswith('.index-v4-lock-')}
 
     def normalize(self, *args):
-        subprocess.run([sys.executable, '-B', str(FLUTTER_SCRIPTS / 'index_flutter_v4.py'),
+        subprocess.run([sys.executable, '-B', str(SKILL / 'platforms' / 'flutter.py'),
                         str(self.root), 'normalize', *args], check=True, capture_output=True)
 
     def test_preview_and_repeat_apply_preserve_index_and_source(self):

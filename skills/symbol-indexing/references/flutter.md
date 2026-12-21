@@ -1,13 +1,8 @@
----
-name: flutter-code-indexing
-description: Tra cứu và cập nhật symbol Flutter/Dart trong index qua workflow V5 khi cần lần theo state, điều hướng, callback hoặc đầu Flutter của platform channel.
----
-
 # Flutter/Dart V5
 
-Dùng workflow chung để chọn phạm vi tra cứu, cập nhật hoặc audit. Ưu tiên wrapper dự án để giữ đúng phạm vi source Dart và quy tắc loại mã sinh. Khi dự án dùng cấu hình mặc định, dùng wrapper Flutter đi kèm. [Workflow chung](../symbol-indexing/SKILL.md) · [Wrapper Flutter](scripts/index_flutter_v4.py)
+Dùng workflow chung để chọn phạm vi tra cứu, cập nhật hoặc audit. Ưu tiên wrapper dự án để giữ đúng phạm vi source Dart và quy tắc loại mã sinh. Khi dự án dùng cấu hình mặc định, dùng wrapper Flutter đi kèm. [Workflow chung](../SKILL.md) · [Wrapper Flutter](../platforms/flutter.py)
 
-Khi dựng lại, [đối chiếu index tạm với source thật](../symbol-indexing/references/rebuild.md) bằng `validate --source-root` trước khi thay index đang dùng.
+Khi dựng lại, [đối chiếu index tạm với source thật](rebuild.md) bằng `validate --source-root` trước khi thay index đang dùng.
 
 ## Khi đọc hoặc cập nhật symbol Dart
 

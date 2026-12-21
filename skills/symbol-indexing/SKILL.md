@@ -1,11 +1,23 @@
 ---
 name: symbol-indexing
-description: Dùng V5 để tra symbol có kiểm tra source, lần theo callback/bridge và đồng bộ thay đổi theo Git diff cho index Flutter/Android; đọc và ghi trực tiếp kho V4 hiện có.
+description: Tra cứu, tạo và đồng bộ index Flutter/Dart và Android Kotlin/Java bằng công cụ V5 trên kho V4. Dùng khi cần truy vết symbol, state, callback, API, điều hướng hoặc cầu nối giữa Flutter và native.
 ---
 
 # Tra cứu và đồng bộ V5
 
-V5 dùng manifest, route và shard V4 của dự án. Hai lệnh dưới đây nằm trong thư mục `scripts` của skill này. `ROOT` là thư mục gốc của dự án; `PLATFORM` là `flutter`, `android` hoặc `ios` khi có manifest tương ứng. Dùng quy ước SDK và scope của dự án. Xem chi tiết đặc thù ở [Flutter](../android-flutter-code-index/SKILL.md) hoặc [Android](../android-kotlin-code-index/SKILL.md).
+## Chọn nền tảng theo phạm vi
+
+Xác định stack một lần từ manifest, cấu hình module và source set. Dùng đường dẫn và luồng đang xét để chọn phần cần đọc. Ưu tiên wrapper dự án. Các đường dẫn dưới đây tính từ thư mục skill này.
+
+| Dấu hiệu | PLATFORM | Hướng dẫn và wrapper mặc định |
+| --- | --- | --- |
+| Mã Dart trong package Flutter, có pubspec.yaml và Flutter SDK | `flutter` | [Flutter/Dart](references/flutter.md) · [flutter.py](platforms/flutter.py) |
+| Kotlin hoặc Java thuộc source set của module Android trong Gradle | `android` | [Android native](references/android.md) · [android.py](platforms/android.py) |
+| MethodChannel, EventChannel, PlatformView hoặc phụ thuộc đã truy vết qua hai nền tảng | `flutter` và `android` | Đọc cả hai hướng dẫn, đối chiếu hai đầu và chạy riêng từng nền tảng. |
+
+Sự hiện diện của thư mục android trong dự án Flutter chưa đủ để mở cả hai index. Với câu hỏi không chỉ rõ tệp, tìm chủ sở hữu tính năng qua manifest và route đã khai báo trước khi mở rộng phạm vi. Khi tạo lại toàn dự án, kiểm tra tất cả nền tảng trong phạm vi yêu cầu. Giữ nguyên source set và loại trừ của từng dự án.
+
+V5 dùng manifest, route và shard V4. `ROOT` là thư mục gốc dự án. Giữ hỗ trợ `ios` khi dự án đã có manifest và wrapper tương ứng. Các lệnh lookup và sync nằm trong thư mục `scripts`. Các wrapper đường dẫn cũ chỉ chuyển tiếp cho dự án hiện có.
 
 ## Chọn cách cập nhật
 
@@ -24,7 +36,7 @@ python .ai/tools/index_project.py flutter normalize
 python .ai/tools/index_project.py flutter normalize --apply
 ```
 
-Nếu dùng wrapper đi kèm skill, cú pháp là `python index_flutter_v4.py ROOT normalize --apply` hoặc `python index_android_v4.py ROOT normalize --apply`. Lệnh rà trực tiếp dữ liệu hiện có, kể cả khi Git sạch. Bộ nhận diện tự động tập trung vào ID quảng cáo AdMob. Xem `reviews` để biết các tham chiếu cần đối chiếu, kể cả sau khi phần đủ bằng chứng đã ghi thành công.
+Nếu dùng wrapper đi kèm skill, cú pháp là `python platforms/flutter.py ROOT normalize --apply` hoặc `python platforms/android.py ROOT normalize --apply`. Lệnh rà trực tiếp dữ liệu hiện có, kể cả khi Git sạch. Bộ nhận diện tự động tập trung vào ID quảng cáo AdMob. Xem `reviews` để biết các tham chiếu cần đối chiếu, kể cả sau khi phần đủ bằng chứng đã ghi thành công.
 
 ## Hỏi về code
 

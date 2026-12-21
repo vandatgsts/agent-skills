@@ -6,7 +6,7 @@ V5 dùng định dạng lưu trữ V4. Chỉ áp dụng quy trình này cho kho 
 
 1. Xác định nền tảng, module, source set, glob, loại trừ, SDK, wrapper và các thay đổi chưa commit. Ghi nhận phần cần giữ nếu chỉ dựng lại một nền tảng. Giữ nguyên lịch sử lỗi, bằng chứng UI và dữ liệu ngoài phạm vi.
 2. Tạo thư mục tạm riêng tư nằm ngoài cây source. Sao chép đúng các tệp thuộc phạm vi, giữ nguyên byte và đường dẫn tương đối, kể cả thay đổi cục bộ. Tránh đưa thông tin đăng nhập hoặc tệp ký vào bản sao. Không dùng liên kết trỏ ra ngoài thư mục.
-3. Ưu tiên wrapper dự án khi khớp cấu hình. Với cấu hình mặc định, dùng `index_flutter_v4.py` hoặc `index_android_v4.py` từ thư mục scripts của skill nền tảng. Trong ví dụ, WRAPPER là đường dẫn script, STAGE là gốc bản tạm, LIVE là gốc dự án thật và UPDATE là tệp JSON đã rà.
+3. Ưu tiên wrapper dự án khi khớp cấu hình. Với cấu hình mặc định, dùng [platforms/flutter.py](../platforms/flutter.py) hoặc [platforms/android.py](../platforms/android.py) trong cùng skill. Trong ví dụ, WRAPPER là đường dẫn script, STAGE là gốc bản tạm, LIVE là gốc dự án thật và UPDATE là tệp JSON đã rà.
 
 ## Dựng và kiểm tra
 

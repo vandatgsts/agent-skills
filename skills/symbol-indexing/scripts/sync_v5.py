@@ -77,8 +77,7 @@ def project_upsert(root, platform, envelope, wrapper=None):
     if wrapper.is_file():
         command = [sys.executable, '-B', str(wrapper), platform]
     elif platform in ('android', 'flutter') and wrapper == root / '.ai/tools/index_project.py':
-        folder = 'android-flutter-code-index' if platform == 'flutter' else 'android-kotlin-code-index'
-        default = Path(__file__).resolve().parents[2] / folder / 'scripts' / f'index_{platform}_v4.py'
+        default = Path(__file__).resolve().parents[1] / 'platforms' / f'{platform}.py'
         command = [sys.executable, '-B', str(default), str(root)]
     else:
         raise ValueError(f'Missing project wrapper: {wrapper}')

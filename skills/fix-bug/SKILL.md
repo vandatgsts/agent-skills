@@ -7,7 +7,7 @@ description: Fixes bugs using the bug-memory-tracking skill together with code i
 
 Use [bug-memory-tracking](../bug-memory/SKILL.md) before diagnosis or fixes.
 
-Follow the global planning and retrieval rules. Use [symbol-indexing](../symbol-indexing/SKILL.md) with the relevant platform skill. Open the other platform only for a traced dependency.
+Follow the global planning and retrieval rules. Use [symbol-indexing](../symbol-indexing/SKILL.md) with its relevant platform reference for indexed app work. Open the other platform only for a traced dependency.
 
 ## Investigation
 

@@ -59,7 +59,7 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 
 # Workspace and Context Retrieval
 
-- Once per project session, detect Flutter/Dart, native Android Kotlin/Java, mixed or other stacks. For indexed app work, use `symbol-indexing` with `flutter-code-indexing` and/or `android-kotlin-native-indexing` as applicable. Follow the project's configured source sets, exclusions, SDK and index wrapper. Keep other stacks on their own tooling.
+- Once per project session, detect Flutter/Dart, native Android Kotlin/Java, mixed or other stacks. For indexed app work, use `symbol-indexing` and select its Flutter or Android reference by source ownership. Trace both ends for cross-platform dependencies. Follow the project's configured source sets, exclusions, SDK and index wrapper. Keep other stacks on their own tooling.
 - For indexed app work, verify required manifests and symbol maps concurrently where safe. Generate missing required indexes and repair affected stale records incrementally. Reuse verified routes until source, configuration, branch or scope changes.
 - For indexed app questions and edits, consult relevant symbol maps, feature indexes, matching bug memory for diagnosis, then code indexes and source. Search names, owners, tags, callers and callees. Read only matching manifest entries, Markdown sections and declared shards. Open full files when tracing or editing requires them.
 - Treat indexes, symbol maps and bug memory as maintained project evidence. Verify stale, missing or uncertain records against current source. A matching hash confirms the source version. Check actual callers, dispatch and handlers before relying on inferred relationships.
