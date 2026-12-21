@@ -42,12 +42,17 @@ Apply to native Android and Flutter apps targeting Android when adding or review
 - Request bounded tool output and inspect the relevant symbol/shard or line range. Avoid dumping whole indexes, repeated truncated reads, and tool discovery when a working tool is already known.
 - Preserve concurrent work in unrelated modules. An unrelated stale index or failed check is not authorization to modify that module, its native implementation, or another worker's shards. Report the affected validation scope accurately and leave its owner to finish that work.
 - For localized text, preserve existing UTF-8 content and change only the required keys/placeholders. On Windows, never pipe literal non-ASCII text through PowerShell into another interpreter; use a UTF-8 file patch or an ASCII-only script with Unicode escapes. Validate affected placeholders and encoding before delivery.
-- Use `git-workflow-and-versioning` for commits, pushes, branch work, merges, conflict resolution, releases, versioning and explicit Git guidance. Skip it for ordinary code edits.
-- Activate other skills only when their trigger clearly matches the task or the user explicitly requests them.
 - For routine code changes, inspect relevant files, modify, format, run targeted validation and report the result.
+
+# Skill Routing Rules
+
+- Match the user's requested action to the active skill catalog. For a clear match, use the skill directly. Consult `using-agent-skills` for overlapping triggers, ambiguous scope or a routing review. Skip catalog scans for routine work.
+- Keep required skills and project checks. Add conditional skills only for the current phase. PR monitoring, recurring loops and splitting work into PRs require explicit requests. Only a direct `/shell` invocation can activate `shell`.
+- A skill guides execution within the authorized scope. Follow instruction priority, resolve duplicate skill paths once and reuse shared checks for unchanged inputs. Reassess when the task changes and stop applying completed phases.
 
 # Git and Skill Publication
 
+- Use `git-workflow-and-versioning` for commits, pushes, branch work, merges, conflict resolution, releases, versioning and explicit Git guidance. Skip it for ordinary code edits.
 - Respect the requested operations. A request to publish the changes being made includes committing those changes. A request to push existing commits leaves staged and working changes untouched. Keep PR creation, merging and release publication separate.
 - Check the repository, branch, remote, outgoing commits and diff before pushing. Preserve unrelated work. Check relevant hooks for indirect analyzer calls. If a required hook conflicts with user restrictions, report the conflict without bypassing the hook.
 - After pushing, compare the remote branch SHA with the intended commit. For an exact file sync, compare the committed blob with the requested source. Report local installation and remote publication separately. Preserve unrelated machine-specific settings and keep private evidence out of Git.
